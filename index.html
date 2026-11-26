@@ -1507,6 +1507,15 @@ function parseHourLines(lines){
     const toks=String(line).trim().split(/\s+/).filter(Boolean); if(!toks.length) continue;
     const joined=toks.join('');
     if(/평균/.test(joined)){let ns=toks.map(parseNumTok).filter(v=>v!==null); if(ns.length&&!Number.isInteger(ns[0])) ns=ns.slice(1); if(ns.length>=2) totals={a:ns[0],b:ns[1]}; continue}
+    if(toks.includes('총계')){const ns=toks.map(parseNumTok).filter(v=>v!==null); if(ns.length>=5) totals={a:ns[ns.length-3],b:ns[ns.length-2]}; continue}
+    // 줄 끝의 「과목 시수 계산교원수(소수) 현원 정원 [증감]」 (단위시간 배당표처럼 왼쪽 표와 한 줄에 섞여 있어도 인식)
+    { let i=toks.length-1; while(i>=0&&parseNumTok(toks[i])!==null) i--;
+      const tail=toks.slice(i+1).map(parseNumTok);
+      if(i>=0&&tail.length>=4&&String(toks[i+2]).includes('.')){
+        let j=i; const nm=[]; while(j>=0&&parseNumTok(toks[j])===null&&/[가-힣]/.test(toks[j])){nm.unshift(toks[j]); j--;}
+        const raw=nm.join('').replace(/[^가-힣A-Za-z]/g,'');
+        if(raw.length>=2&&!/과목|시수|현원|정원|교원수|합계|총계|지원청|학교/.test(raw)){ rows.push({raw,h:tail[0],calc:tail[1],a:tail[2],t:tail[3],diff:tail.length>=5?tail[4]:null}); continue; }
+      } }
     let i=0; const name=[]; while(i<toks.length&&parseNumTok(toks[i])===null){name.push(toks[i]);i++}
     const nm=name.join('').replace(/[^가-힣A-Za-z]/g,'');
     if(nm.length<2||/과목|시수|현원|정원|교원수|합계|지원청|학교/.test(nm)) continue;
@@ -1517,7 +1526,33 @@ function parseHourLines(lines){
   return {rows,totals};
 }
 /* 엑셀 → 행 (머리글로 열 찾기, 없으면 줄 형식) */
+/* 「기준년도 교육과정편제 및 단위시간 배당표」 양식: 왼쪽 과목별 표 + 오른쪽 정원(임용)과목 요약표, 페이지마다 머리글 반복 */
+function parseNeisAllot(R){
+  const isSubjHead=c=>{const x=clean(c); return x.includes('정원(임용)과목')&&!x.includes('수업교사')};
+  const hi=R.findIndex(r=>r.some(isSubjHead)&&r.some(c=>{const x=clean(c); return x.includes('시수')&&(x.includes('통계')||x.includes('총계'))}));
+  if(hi<0) return null;
+  const H=R[hi].map(clean);
+  const sc=H.findIndex(isSubjHead);
+  const hc=H.findIndex((x,i)=>i>sc&&x.includes('시수')&&!x.includes('평균'));
+  const cc=H.findIndex((x,i)=>i>sc&&x.includes('계산교원'));
+  const ac=H.findIndex((x,i)=>i>sc&&x.includes('현원'));
+  const bc=H.findIndex((x,i)=>i>sc&&x.includes('정원')&&!x.includes('과목'));
+  if(sc<0||hc<0||bc<0) return null;
+  const rows=[]; const seen=new Set(); let totals=null;
+  for(let i=0;i<R.length;i++){
+    const r=R[i];
+    if(r.some(isSubjHead)) continue;                                  // 반복 머리글
+    const lb=r.findIndex(c=>clean(c).includes('정원총계'));            // 총계 이름 줄 → 다음 줄이 값
+    if(lb>=0){ const v=R[i+1]||[]; const ai=r.findIndex(c=>clean(c).includes('현원총계')); totals={a:ai>=0?num(v[ai]):null,b:num(v[lb])}; continue; }
+    const raw=clean(r[sc]).replace(/[^가-힣A-Za-z]/g,'');
+    if(!raw||String(r[hc]).trim()===''||/총계|평균/.test(raw)) continue;
+    if(seen.has(raw)) continue; seen.add(raw);
+    rows.push({raw,h:num(r[hc]),calc:cc>=0&&r[cc]!==''?num(r[cc]):null,a:ac>=0&&r[ac]!==''?num(r[ac]):null,t:num(r[bc]),diff:null});
+  }
+  return rows.length?{rows,totals,text:R.flat().join(' '),fmt:'단위시간 배당표'}:null;
+}
 function parseHourSheet(wb){
+  for(const n of wb.SheetNames){ const r=parseNeisAllot(sheetRows(wb.Sheets[n])); if(r) return r; }
   for(const n of wb.SheetNames){
     const R=sheetRows(wb.Sheets[n]);
     const hi=R.findIndex(r=>r.some(c=>clean(c).includes('과목'))&&r.some(c=>clean(c).includes('시수')));
@@ -1571,13 +1606,21 @@ async function pdfParse(file,progress){
   await loadScript(LIB.pdf); pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
   const lines=[]; let nItems=0;
-  for(let p=1;p<=Math.min(doc.numPages,3);p++){
+  for(let p=1;p<=Math.min(doc.numPages,30);p++){
     const pg=await doc.getPage(p); const tc=await pg.getTextContent();
     const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:Math.round(i.transform[5])})); nItems+=it.length;
     it.sort((a,b)=>b.y-a.y||a.x-b.x);
-    let cur=null; it.forEach(i=>{if(!cur||Math.abs(cur.y-i.y)>3){cur={y:i.y,parts:[]};lines.push(cur)} cur.parts.push(i)});
+    const pl=[]; let cur=null; it.forEach(i=>{if(!cur||Math.abs(cur.y-i.y)>3){cur={y:i.y,parts:[]};pl.push(cur)} cur.parts.push(i)});
+    // 칸 안에서 줄바꿈된 긴 과목명(예: 진로진학/상담)은 가장 가까운 숫자 줄에 합침
+    const isNumLine=l=>l.parts.some(p=>parseNumTok(p.s)!==null);
+    pl.forEach(l=>{ if(isNumLine(l)||!l.parts.every(p=>/^[가-힣()]+$/.test(p.s))) return;
+      let best=null; pl.forEach(m=>{ if(m===l||!isNumLine(m)) return; const d=Math.abs(m.y-l.y); if(d<=15&&(!best||d<best.d)) best={m,d}; });
+      if(best){ best.m.parts.push(...l.parts); l.parts=[]; } });
+    pl.filter(l=>l.parts.length).forEach(l=>lines.push(l));
   }
-  if(nItems>=8){const L=lines.map(l=>l.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ')); return Object.assign(parseHourLines(L),{text:L.join(' '),kind:'PDF'});}
+  if(nItems>=8){const L=lines.map(l=>l.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' '));
+    const res=parseHourLines(L); const seen=new Set(); res.rows=res.rows.filter(r=>!seen.has(r.raw)&&seen.add(r.raw));   // 페이지마다 반복되는 행은 한 번만
+    return Object.assign(res,{text:L.join(' '),kind:'PDF'});}
   // 글자가 없는 PDF(스캔본) → 1쪽을 그림으로 바꿔 글자 인식
   progress('글자가 없는 PDF라 이미지로 바꿔 인식합니다…');
   const pg=await doc.getPage(1); const vp=pg.getViewport({scale:2.5}); const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
@@ -1596,7 +1639,15 @@ function checkHourRows(res){
   });
   return rows;
 }
+/* 파일 내용에서 학교 찾기 (예: 「학교: 송운중학교」) */
+function schoolFromText(text){
+  const m=String(text||'').match(/학교\s*[:：]\s*([가-힣A-Za-z0-9]+)/); if(m){const s=findSchool(m[1]); if(s) return s.id;}
+  const t=clean(text); const hits=S.schools.filter(s=>t.includes(fullSchoolName(s.name)));
+  return hits.length===1?hits[0].id:null;
+}
 function detectOtherSchool(text,sid){
+  if(!sid) return '';
+  const fromText=schoolFromText(text); if(fromText&&fromText!==sid) return schoolById(fromText).name;
   const t=clean(text); const me=schoolById(sid);
   for(const s of S.schools){ if(s.id===sid) continue; const full=fullSchoolName(s.name); if(t.includes(full)&&!t.includes(fullSchoolName(me.name))) return s.name; }
   return '';
@@ -1653,10 +1704,15 @@ async function runBatch(){
   const auto=!!S.ui.batchAutoImg;
   for(const b of BATCH){
     if(b.status!=='대기') continue;
-    if(!b.sid){b.status='학교 미확인'; b.msg='파일명에서 학교를 찾지 못했습니다'; renderBatch(); continue}
+    if(!b.sid){
+      b.status='읽는 중'; b.msg='파일 내용에서 학교 찾는 중'; renderBatch();
+      try{ const r0=await parseSchoolFile(null,b.file,t=>{const el=document.getElementById('bst-'+b.id); if(el) el.textContent=t}); b.sid=schoolFromText(r0.text); if(b.sid) b._pre=r0; }catch(e){}
+      if(!b.sid){b.status='학교 미확인'; b.msg='파일명·내용에서 학교를 찾지 못했습니다'; renderBatch(); continue}
+      b.msg='파일 내용으로 학교 확인';
+    }
     b.status='읽는 중'; renderBatch();
     try{
-      const res=await parseSchoolFile(b.sid,b.file,t=>{b.msg=t; const el=document.getElementById('bst-'+b.id); if(el) el.textContent=t});
+      const res=b._pre||await parseSchoolFile(b.sid,b.file,t=>{b.msg=t; const el=document.getElementById('bst-'+b.id); if(el) el.textContent=t});
       b.res=res; b.msg='';
       const isImg=!(res.kind==='엑셀'||res.kind==='PDF');
       if(!b.dup&&(!res.needConfirm||(auto&&isImg&&res.clean))){ applySchoolHours(b.sid,res.rows,{name:b.file.name,kind:res.kind}); b.status='반영됨'; b.msg=`${res.rows.length}개 과목`; }
