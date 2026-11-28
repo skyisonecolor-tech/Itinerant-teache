@@ -363,7 +363,7 @@ function migrate(){
   if(!S.needs.some(r=>r.subject==='가정')&&!S.offers.some(r=>r.subject==='가정')) S.subjects=S.subjects.filter(x=>x.name!=='가정');
   Object.entries(SG).forEach(([k,v])=>{const x=S.subjects.find(y=>y.name===k); if(x){const al=new Set((x.aliases||'').split(',').map(a=>a.trim()).filter(Boolean)); v.split(',').forEach(a=>al.add(a)); x.aliases=[...al].join(',')}});
   if(!S.subjects.some(x=>x.name==='진로진학상담')){const i=S.subjects.findIndex(x=>x.name==='진로'); S.subjects.splice(i<0?S.subjects.length:i,0,{name:'진로진학상담',aliases:'진로상담'})}
-  S.hoursSrc=S.hoursSrc||{};
+  S.hoursSrc=S.hoursSrc||{}; S.reqSrc=S.reqSrc||{};
   // 지정교는 사용하지 않음
   S.needs.forEach(r=>r.partner=''); S.offers.forEach(r=>r.partner='');
   S.geo=Object.assign({coords:{},min:{},at:null,method:''},S.geo||{});
@@ -1133,7 +1133,7 @@ function renderStats(){
   const allSch=new Set([...N,...O].map(r=>r.school)).size;
   const subGap=subs.map(s=>{const n=N.filter(r=>r.subject===s).reduce((t,r)=>t+r.hours,0),o=O.filter(r=>r.subject===s).reduce((t,r)=>t+r.hours,0);return {s,n,o,d:o-n}});
   const short=subGap.filter(x=>x.d<0).sort((a,b)=>a.d-b.d);
-  let h=`<div class="card" style="margin-bottom:14px"><div class="row" style="margin-bottom:10px"><b style="font-size:15px">${S.year}학년도 ${semLabel()} 순회교사 요청·희망 통계</b><span class="muted small">${S.reqFile?esc(S.reqFile.name):''}</span></div>
+  let h=`<div class="card" style="margin-bottom:14px"><div class="row" style="margin-bottom:10px"><b style="font-size:15px">${S.year}학년도 ${semLabel()} 순회교사 요청·희망 통계</b><span style="flex:1"></span><button class="btn" data-act="statsXlsx">⬇ 통계 엑셀 다운로드</button><span class="muted small">${S.reqFile?esc(S.reqFile.name):''}</span></div>
    <div class="kpis">
     <div class="kpi"><div class="l">순회 요청 학교</div><div class="v">${reqSchools.size}<span class="small muted"> / ${S.schools.length}교</span></div></div>
     <div class="kpi"><div class="l">받아야 할 시수(−)</div><div class="v" style="color:var(--need)">${fmt(tN)}</div></div>
@@ -1445,9 +1445,9 @@ function renderSettings(){
     <label>학기 <select data-set="sem">${[['1','1학기'],['2','2학기'],['연간','연간']].map(([v,l])=>`<option value="${v}" ${S.sem===v?'selected':''}>${l}</option>`).join('')}</select></label>
     </div><div class="small muted" style="margin-top:6px">제목: <b>${esc(planTitle())}</b> — 배치 결과는 학년도·학기별로 따로 저장됩니다.</div></div>`;
   h+=`<div class="card"><h3>자료 올리기</h3>
-    <div class="upbox"><div class="t">① 순회교사 요청 현황</div><div class="small muted">「순회 요청 현황 / 순회 지원(희망) 현황」 양식의 엑셀(.xlsx)</div>
+    ${reqSchoolCardHTML()}<div class="upbox" style="margin-top:10px"><div class="t">① 순회교사 요청 현황 — 전체 취합본 1개 (선택)</div><div class="small muted">여러 학교가 한 파일에 정리된 「순회 요청 현황 / 순회 지원(희망) 현황」 엑셀. 올리면 기존 요청 자료를 모두 이 파일로 바꿉니다.</div>
       <div class="row" style="margin-top:8px"><input type="file" accept=".xlsx,.xls" id="upReq"> ${S.needs.length||S.offers.length?'<button class="btn sm danger" data-act="clearReq">자료 지우기</button>':''}</div>
-      ${S.reqFile?`<div class="report">${esc(S.reqFile.report)}</div>`:''}</div>
+      ${S.reqFile&&S.reqFile.report?`<div class="report">${esc(S.reqFile.report)}</div>`:''}</div>
     <div class="upbox" style="margin-top:10px"><div class="t">② 학교별 교과별 수업시수 — 전체 일괄 엑셀 (선택)</div><div class="small muted">여러 학교가 한 파일에 「시수 / 교사수」 두 열로 정리된 엑셀. 학교마다 따로 올리려면 아래 「학교별 수업시수 자료」를 쓰세요.</div>
       <div class="row" style="margin-top:8px"><input type="file" accept=".xlsx,.xls" id="upHours"> ${S.hours?'<button class="btn sm danger" data-act="clearHours">자료 지우기</button>':''}</div>
       ${S.hours&&S.hours.report?`<div class="report">${esc(S.hours.report)}</div>`:''}</div></div>`;
@@ -1891,42 +1891,164 @@ async function uploadZones(file){
 /* 파일 읽기 */
 function readWorkbook(file){return new Promise((res,rej)=>{const fr=new FileReader(); fr.onload=e=>{try{res(XLSX.read(new Uint8Array(e.target.result),{type:'array'}))}catch(err){rej(err)}}; fr.onerror=rej; fr.readAsArrayBuffer(file)})}
 const sheetRows=ws=>XLSX.utils.sheet_to_json(ws,{header:1,defval:'',blankrows:true,raw:true});
-async function uploadRequest(file){
-  const wb=await readWorkbook(file);
+/* 순회 요청 파일 읽기 (취합본·학교별 공용). forceSid가 있으면 모든 행을 그 학교로 */
+function parseReqWorkbook(wb,forceSid){
   let rows=null,hr=-1;
   for(const n of wb.SheetNames){const r=sheetRows(wb.Sheets[n]); const i=r.findIndex(row=>row.some(c=>clean(c).includes('지원요청교'))&&row.some(c=>clean(c).includes('지원시행교'))); if(i>=0){rows=r;hr=i;break}}
-  if(!rows){alert('「지원 요청교 / 지원 시행교」 머리글을 찾지 못했습니다. 순회교사 요청 현황 양식인지 확인해 주세요.');return}
+  if(!rows) return {error:'「지원 요청교 / 지원 시행교」 머리글을 찾지 못했습니다. 순회교사 요청 현황 양식인지 확인해 주세요.'};
   const H=rows[hr].map(clean);
   const ls=H.findIndex(x=>x.startsWith('지원요청교')&&x.includes('본교'));
   const rs=H.findIndex(x=>x.startsWith('지원시행교')&&x.includes('본교'));
-  if(ls<0||rs<0){alert('「지원 요청교(본교)」 또는 「지원 시행교(본교)」 열을 찾지 못했습니다.');return}
+  if(ls<0||rs<0) return {error:'「지원 요청교(본교)」 또는 「지원 시행교(본교)」 열을 찾지 못했습니다.'};
   const block=(st,en)=>{const f=re=>{for(let c=st;c<en;c++) if(re.test(H[c])) return c; return -1};
-    return {school:st,subject:f(/과목/),sem:f(/학기/),partner:f(/^지원(시행|요청)교$/),hours:f(/시수/),note:f(/비고/)}};
+    return {school:st,subject:f(/과목/),sem:f(/학기/),hours:f(/시수/),note:f(/비고/)}};
   const [a,b]=ls<rs?[ls,rs]:[rs,ls];
   const blkA=block(a,b), blkB=block(b,H.length);
   const needBlk=ls<rs?blkA:blkB, offBlk=ls<rs?blkB:blkA;
-  const titleText=rows.slice(0,hr).flat().map(String).join(' ');
-  const ym=titleText.match(/(20\d\d)\s*학년도/);
-  const added=[],ext=new Set(),newSub=new Set();
+  const text=rows.flat().map(String).join(' ');
+  const ym=rows.slice(0,hr).flat().map(String).join(' ').match(/(20\d\d)\s*학년도/);
+  const added=[],newSub=new Set(),otherNames=new Set();
   const subBefore=new Set(S.subjects.map(s=>s.name));
   const getSch=raw=>{const s=findSchool(raw); if(s) return s.id; const nm=normSchoolName(raw); const ns={id:'s'+(++S.seq),name:fullSchoolName(nm),zone:'미지정',avoid:false,aliases:clean(raw)!==nm?clean(raw):''}; S.schools.push(ns); added.push(nm); return ns.id};
-  const getPartner=raw=>{if(!clean(raw)) return ''; const s=findSchool(raw); if(s) return s.id; const nm=normSchoolName(raw); ext.add(nm); return 'ext:'+nm};
   const parse=(blk)=>{const out=[];
     for(let i=hr+1;i<rows.length;i++){const r=rows[i]; const sc=clean(r[blk.school]), sub=clean(r[blk.subject]); const h=num(r[blk.hours]);
-      if(!sc||!sub||h<=0) continue;
+      if(!sub||h<=0||/과목/.test(sub)) continue;            // 페이지마다 반복되는 머리글·빈 행 건너뜀
+      if(!sc&&!forceSid) continue;
+      if(forceSid&&sc){const f=findSchool(sc); if(f&&f.id!==forceSid) otherNames.add(f.name);}
       const subj=resolveSubject(r[blk.subject]); if(!subBefore.has(subj)) newSub.add(subj);
-      out.push({id:uid(),school:getSch(r[blk.school]),subject:subj,hours:h,sem:blk.sem>=0?clean(r[blk.sem]):'',partner:'',note:blk.note>=0?String(r[blk.note]||'').trim():''});}
+      out.push({id:uid(),school:forceSid||getSch(r[blk.school]),subject:subj,hours:h,sem:blk.sem>=0?clean(r[blk.sem]):'',partner:'',note:blk.note>=0?String(r[blk.note]||'').trim():''});}
     return out};
   const needs=parse(needBlk), offers=parse(offBlk);
-  S._dirty=true;
-  S.needs=needs; S.offers=offers;
-  let rep=`파일: ${file.name}\n순회 요청 ${needs.length}건 (${fmt(needs.reduce((t,r)=>t+r.hours,0))}시간) · 지원 희망 ${offers.length}건 (${fmt(offers.reduce((t,r)=>t+r.hours,0))}시간)`;
-  if(ym){rep+=`\n파일 학년도: ${ym[1]}`; if(+ym[1]!==S.year){S.year=+ym[1]; rep+=' → 학년도를 맞췄습니다'}}
-  if(ext.size) rep+=`\n관외 학교(지정 상대교): ${[...ext].join(', ')}`;
-  if(added.length) rep+=`\n학교 목록에 없어 새로 추가(권역 미지정): ${added.join(', ')} — 학교 관리에서 권역을 정하거나 기존 학교의 별칭으로 옮겨 주세요.`;
-  if(newSub.size) rep+=`\n새 교과 추가: ${[...newSub].join(', ')}`;
+  const bonSchools=[...new Set([...rows.slice(hr+1).map(r=>clean(r[ls])),...rows.slice(hr+1).map(r=>clean(r[rs]))].filter(x=>x&&!/본교|요청교|시행교/.test(x)))];
+  return {needs,offers,year:ym?+ym[1]:null,added,newSub:[...newSub],otherNames:[...otherNames],text,bonSchools};
+}
+async function uploadRequest(file){
+  const R=parseReqWorkbook(await readWorkbook(file));
+  if(R.error){alert(R.error);return}
+  S._dirty=true; S.needs=R.needs; S.offers=R.offers; S.reqSrc={};
+  let rep=`파일: ${file.name} (전체 취합본)\n순회 요청 ${R.needs.length}건 (${fmt(R.needs.reduce((t,r)=>t+r.hours,0))}시간) · 지원 희망 ${R.offers.length}건 (${fmt(R.offers.reduce((t,r)=>t+r.hours,0))}시간)`;
+  if(R.year){rep+=`\n파일 학년도: ${R.year}`; if(R.year!==S.year){S.year=R.year; rep+=' → 학년도를 맞췄습니다'}}
+  if(R.added.length) rep+=`\n학교 목록에 없어 새로 추가(권역 미지정): ${R.added.join(', ')} — 학교 관리에서 권역을 정하거나 기존 학교의 별칭으로 옮겨 주세요.`;
+  if(R.newSub.length) rep+=`\n새 교과 추가: ${R.newSub.join(', ')}`;
   S.reqFile={name:file.name,at:Date.now(),report:rep};
   save(); renderSettings();
+}
+/* 학교별 요청 파일: 그 학교 자료만 바꿈 */
+async function uploadRequestSchool(file,sidHint){
+  let wb; try{wb=await readWorkbook(file)}catch(e){return {status:'실패',msg:'파일을 열 수 없습니다'}}
+  const pre=parseReqWorkbook(wb,'__probe__'); if(pre.error) return {status:'실패',msg:pre.error};
+  let sid=sidHint||schoolFromText(pre.text)||matchSchoolByFileName(file.name);
+  if(!sid&&pre.bonSchools.length){const ids=[...new Set(pre.bonSchools.map(x=>{const f=findSchool(x); return f&&f.id}).filter(Boolean))]; if(ids.length===1) sid=ids[0];}
+  if(!sid) return {status:'학교 미확인',msg:'파일 내용·파일명에서 학교를 찾지 못했습니다'};
+  const R=parseReqWorkbook(wb,sid);
+  S.needs=S.needs.filter(r=>r.school!==sid).concat(R.needs);
+  S.offers=S.offers.filter(r=>r.school!==sid).concat(R.offers);
+  S.reqSrc=S.reqSrc||{}; S.reqSrc[sid]={name:file.name,at:Date.now(),n:R.needs.length,o:R.offers.length};
+  if(R.year&&!S.reqFile) S.year=R.year;
+  S.reqFile=S.reqFile||{name:'학교별 파일',at:Date.now(),report:''};
+  S._dirty=true; save();
+  const warn=R.otherNames.length?` · 본교 칸에 다른 학교(${R.otherNames.join(', ')})가 적혀 있음`:'';
+  return {status:'반영됨',sid,msg:`요청 ${R.needs.length}건 · 지원 희망 ${R.offers.length}건${R.needs.length+R.offers.length?'':' (빈 파일 → 요청 없음)'}${warn}`};
+}
+let REQ_BATCH=[];
+async function reqBatchAdd(files,sidHint){
+  for(const f of [...files]){
+    const it={id:uid(),name:f.name,file:f,status:'읽는 중',msg:''}; REQ_BATCH.unshift(it); renderReqBatch();
+    const r=await uploadRequestSchool(f,sidHint); Object.assign(it,r); renderReqBatch();
+  }
+  if($('#drawer').classList.contains('on')) renderSettings();
+  const c=n=>REQ_BATCH.filter(b=>b.status===n).length;
+  toast(`요청 파일 반영 ${c('반영됨')}건${c('학교 미확인')?` · 학교 미확인 ${c('학교 미확인')}건`:''}${c('실패')?` · 실패 ${c('실패')}건`:''}`);
+}
+function renderReqBatch(){const el=document.getElementById('reqBatchWrap'); if(el) el.innerHTML=reqBatchListHTML()}
+function reqBatchListHTML(){
+  if(!REQ_BATCH.length) return '';
+  const pill={'읽는 중':'offer','반영됨':'ok','학교 미확인':'need','실패':'need'};
+  return `<div class="scroll" style="max-height:200px;margin-top:8px"><table class="set-tbl"><thead><tr><th>파일</th><th>학교</th><th>결과</th></tr></thead><tbody>${REQ_BATCH.map(b=>`<tr><td class="small" style="word-break:break-all">${esc(b.name)}</td>
+    <td>${b.status==='학교 미확인'?`<select data-rqsid="${b.id}"><option value="">학교 선택</option>${S.schools.map(s=>`<option value="${s.id}">${esc(nameOf(s.id))}</option>`).join('')}</select>`:(b.sid?esc(nameOf(b.sid)):'—')}</td>
+    <td><span class="pill ${pill[b.status]||''}">${esc(b.status)}</span> <span class="small muted">${esc(b.msg||'')}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+function reqSchoolCardHTML(){
+  const src=S.reqSrc||{};
+  const cnt=id=>({n:S.needs.filter(r=>r.school===id).length,o:S.offers.filter(r=>r.school===id).length,h:S.needs.filter(r=>r.school===id&&semOk(r)).reduce((t,r)=>t+r.hours,0)});
+  const sub=S.schools.filter(s=>src[s.id]).length, withReq=S.schools.filter(s=>cnt(s.id).n>0).length;
+  let h=`<div class="upbox" data-drop="__reqbatch__"><div class="t">① 순회교사 요청 현황 — 학교별 파일</div>
+    <div class="small muted">학교마다 보낸 「순회교사 운영계획(순회요청 현황 / 순회 지원 현황)」 엑셀을 여러 개 한꺼번에 올리거나 이 칸에 끌어다 놓으세요. 파일 안의 「학교: ○○중학교」(없으면 파일명)로 학교를 찾아 <b>그 학교 자료만</b> 바꿉니다. 파일을 올리지 않은 학교는 순회 요청이 없는 학교로 봅니다.</div>
+    <div class="row" style="margin-top:8px"><label class="btn primary">학교별 파일 고르기<input type="file" hidden multiple accept=".xlsx,.xls" id="upReqBatch"></label>
+      <span class="pill ${sub?'ok':''}">파일 제출 ${sub} / ${S.schools.length}교</span><span class="pill need">순회 요청 있음 ${withReq}교</span>
+      ${S.needs.length||S.offers.length?'<button class="btn sm" data-act="statsXlsx">⬇ 요청·희망 통계 엑셀</button>':''}</div>
+    <div id="reqBatchWrap">${reqBatchListHTML()}</div>
+    <details style="margin-top:8px"><summary class="small"><b>학교별 제출 현황</b> (누르면 펼침)</summary><div style="margin-top:6px">`;
+  zonesOrder().forEach(z=>{const list=S.schools.filter(s=>zoneOf(s.id)===z); if(!list.length) return;
+    h+=`<div class="small" style="font-weight:700;margin:6px 0 4px">${esc(z)}</div><div class="chips">`+list.map(s=>{const c=cnt(s.id); const has=c.n+c.o>0;
+      return `<span class="chip" style="padding:2px 6px;${src[s.id]?'border-color:#9fd3b4;background:#f6fcf8':''}" title="${src[s.id]?esc(src[s.id].name):'파일 없음'}"><b class="small">${esc(nameOf(s.id).replace(/중학교$/,'중'))}</b>&nbsp;<span class="small ${c.n?'':'muted'}">${src[s.id]||has?(c.n?`요청 ${c.n}·희망 ${c.o}`:(c.o?`희망 ${c.o}`:'요청 없음')):'요청 없음(미제출)'}</span>
+        <label title="이 학교 파일 올리기" style="cursor:pointer;margin-left:4px">📎<input type="file" hidden accept=".xlsx,.xls" data-rqf="${s.id}"></label>${has?`<button title="이 학교 요청 자료 지우기" data-act="rqDel" data-id="${s.id}">✕</button>`:''}</span>`}).join('')+'</div>';});
+  h+='</div></details></div>';
+  return h;
+}
+/* 요청·희망 통계 엑셀 (예전 통계 파일 형식 + 취합 원자료) */
+function recsBySem(list,sem){ if(sem==='연간') return list; return list.filter(r=>{const v=clean(r.sem).replace('학기',''); return !v||v==='연'||v==='연간'||v==='공통'||v===sem||v.includes(sem)}); }
+async function exportStatsXlsx(){
+  if(typeof ExcelJS==='undefined'){alert('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');return}
+  const wb=new ExcelJS.Workbook(); wb.creator='순회교사 배치 도우미';
+  const all=[...S.needs,...S.offers]; const hasSem=all.some(r=>/^[12]/.test(clean(r.sem).replace('학기','')));
+  const sems=hasSem?['1','2']:['연간'];
+  sems.forEach(sem=>statsSheet(wb,sem));
+  rawReqSheet(wb);
+  const buf=await wb.xlsx.writeBuffer();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=`${S.year}학년도_순회교사_요청희망_통계.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+function statsSheet(wb,sem){
+  const N=recsBySem(S.needs,sem), O=recsBySem(S.offers,sem);
+  const semName=sem==='연간'?'':`${sem}학기 `;
+  const ws=wb.addWorksheet(`요청·희망 통계${sem==='연간'?'':'('+sem+'학기)'}`,{views:[{showGridLines:false,state:'frozen',xSplit:3,ySplit:4}]});
+  const subs=[...new Set([...S.needs,...S.offers].map(r=>r.subject))].sort((a,b)=>subjOrder(a)-subjOrder(b));
+  const nm={},om={}; N.forEach(r=>{(nm[r.school]||(nm[r.school]={}))[r.subject]=((nm[r.school]||{})[r.subject]||0)+r.hours}); O.forEach(r=>{(om[r.school]||(om[r.school]={}))[r.subject]=((om[r.school]||{})[r.subject]||0)+r.hours});
+  const fc=4, tc=fc+subs.length; const L=c=>ws.getColumn(c).letter; const lastCol=tc+3;
+  ws.getColumn(1).width=1.5; ws.getColumn(2).width=6; ws.getColumn(3).width=16; subs.forEach((s,i)=>ws.getColumn(fc+i).width=7.5); [tc,tc+1,tc+2].forEach(c=>ws.getColumn(c).width=10); ws.getColumn(lastCol).width=12;
+  ws.mergeCells(`B1:${L(lastCol)}1`); xs(Object.assign(ws.getCell('B1'),{value:`${S.year}학년도 ${semName}순회교사 요청·희망 통계`}),{size:15,bold:true,border:false}); ws.getRow(1).height=28;
+  ws.mergeCells(`B2:${L(lastCol)}2`); xs(Object.assign(ws.getCell('B2'),{value:'(−) 순회 지원을 받아야 하는 시수   (+) 순회 지원을 나가고자 하는 시수'}),{size:9.5,border:false,align:'right'});
+  const head=['권역','학교',...subs,'받아야 할 시수(−)','지원 희망(+)','차이(희망−요청)','요청 파일'];
+  head.forEach((v,i)=>{const c=ws.getCell(4,2+i); c.value=v; xs(c,{bold:true,fill:XF.head,size:9.5})}); ws.getRow(4).height=30;
+  let r=5; const tN={},tO={};
+  zonesOrder().forEach(z=>{const ids=S.schools.filter(s=>zoneOf(s.id)===z).map(s=>s.id); if(!ids.length) return; const r0=r;
+    ids.forEach(id=>{
+      const nc=ws.getCell(r,3); nc.value=nameOf(id); xs(nc,{bold:true,fill:XF.rn,align:'left',size:9.5});
+      let a=0,b=0;
+      subs.forEach((s,i)=>{const c=ws.getCell(r,fc+i); const n=(nm[id]||{})[s]||0, o=(om[id]||{})[s]||0; a+=n; b+=o; tN[s]=(tN[s]||0)+n; tO[s]=(tO[s]||0)+o;
+        if(n&&o){c.value=`−${fmt(n)} / +${fmt(o)}`; xs(c,{size:9.5,bold:true})}
+        else if(n){c.value=-n; c.numFmt='+0;-0;0'; xs(c,{size:10,bold:true,color:'FFCF3D46',fill:'FFFDECED'})}
+        else if(o){c.value=o; c.numFmt='+0;-0;0'; xs(c,{size:10,bold:true,color:'FF2563C9',fill:'FFE8F0FD'})}
+        else xs(c,{});});
+      const cA=ws.getCell(r,tc); cA.value=a?-a:null; cA.numFmt='+0;-0;0'; xs(cA,{bold:true,color:'FFCF3D46'});
+      const cB=ws.getCell(r,tc+1); cB.value=b||null; cB.numFmt='+0;-0;0'; xs(cB,{bold:true,color:'FF2563C9'});
+      const cD=ws.getCell(r,tc+2); cD.value=(a||b)?b-a:null; cD.numFmt='+0;-0;0'; xs(cD,{bold:true,fill:(a||b)&&b!==a?'FFFFF3D6':undefined});
+      const cF=ws.getCell(r,lastCol); cF.value=(S.reqSrc||{})[id]?'제출':((a||b)?'취합본':'요청 없음'); xs(cF,{size:9,color:(a||b)||(S.reqSrc||{})[id]?undefined:'FF999999'});
+      ws.getRow(r).height=19; r++;});
+    if(r-1>r0) ws.mergeCells(`B${r0}:B${r-1}`); xs(Object.assign(ws.getCell(`B${r0}`),{value:z}),{bold:true,fill:XF.head,rot:'vertical'});
+  });
+  const foot=[['받아야 할 시수 합(−)',s=>-(tN[s]||0),'FFCF3D46'],['지원 희망 합(+)',s=>tO[s]||0,'FF2563C9'],['과부족(희망−요청)',s=>(tO[s]||0)-(tN[s]||0),undefined]];
+  foot.forEach(([lab,fn,color])=>{ws.mergeCells(`B${r}:C${r}`); xs(Object.assign(ws.getCell(`B${r}`),{value:lab}),{bold:true,fill:XF.tot}); xs(ws.getCell(r,3),{fill:XF.tot});
+    let t=0; subs.forEach((s,i)=>{const v=fn(s); t+=v; const c=ws.getCell(r,fc+i); c.value=v||null; c.numFmt='+0;-0;0'; xs(c,{bold:true,fill:XF.tot,color:color||(v<0?'FFCF3D46':v>0?'FF2563C9':undefined)})});
+    [tc,tc+1,tc+2,lastCol].forEach(c=>xs(ws.getCell(r,c),{fill:XF.tot}));
+    const tcI=lab.startsWith('받')?tc:lab.startsWith('지원')?tc+1:tc+2; const c=ws.getCell(r,tcI); c.value=t; c.numFmt='+0;-0;0'; xs(c,{bold:true,fill:XF.tot,color});
+    ws.getRow(r).height=20; r++;});
+  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:0.4,right:0.4,top:0.5,bottom:0.4,header:0.2,footer:0.2},printArea:`A1:${L(lastCol)}${r-1}`};
+}
+function rawReqSheet(wb){
+  const ws=wb.addWorksheet('순회 요청 현황(취합)',{views:[{showGridLines:false}]});
+  ws.mergeCells('B1:J1'); xs(Object.assign(ws.getCell('B1'),{value:`${S.year}학년도 순회교사 요청 현황 (학교별 파일 취합)`}),{size:14,bold:true,border:false}); ws.getRow(1).height=26;
+  const H=['순번','지원 요청교(본교)','지원 요청 과목','수업학기','시행 주당시수','순번','지원 시행교(본교)','지원 시행 과목','수업학기','요청 주당시수'];
+  // 두 블록: B~F 요청, G~K 지원 (원래 양식과 같은 머리글이라 다시 올려도 인식됨)
+  [1.5,6,16,12,8,10,6,16,12,8,10].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  H.forEach((v,i)=>{const c=ws.getCell(4,2+i); c.value=v; xs(c,{bold:true,fill:i<5?'FFFDE5D3':'FFDCE8FB',size:9.5})}); ws.getRow(4).height=24;
+  xs(Object.assign(ws.getCell('B3'),{value:'순회요청 현황'}),{bold:true,border:false,align:'left'}); xs(Object.assign(ws.getCell('G3'),{value:'순회 지원 현황'}),{bold:true,border:false,align:'left'});
+  const ord=allOrder(); const so=(a,b)=>ord(a.school)-ord(b.school)||subjOrder(a.subject)-subjOrder(b.subject)||String(a.sem).localeCompare(String(b.sem));
+  const N=[...S.needs].sort(so), O=[...S.offers].sort(so); const n=Math.max(N.length,O.length);
+  for(let i=0;i<n;i++){const r=5+i; const a=N[i], b=O[i];
+    [i<N.length?i+1:'',a?nameOf(a.school):'',a?a.subject:'',a?a.sem:'',a?a.hours:'',i<O.length?i+1:'',b?nameOf(b.school):'',b?b.subject:'',b?b.sem:'',b?b.hours:''].forEach((v,j)=>{const c=ws.getCell(r,2+j); c.value=v===''?null:v; xs(c,{size:9.5})});}
+  ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:0.4,right:0.4,top:0.5,bottom:0.4,header:0.2,footer:0.2}};
 }
 async function uploadHours(file){
   const wb=await readWorkbook(file);
@@ -1991,7 +2113,7 @@ document.addEventListener('click',e=>{
   else if(act==='doPrint'){buildPrintPage();setTimeout(()=>window.print(),50)}
   else if(act==='xlsx') exportXlsx();
   // 설정
-  else if(act==='clearReq'){if(confirm('요청 자료를 지울까요?')){S.needs=[];S.offers=[];S.reqFile=null;save();renderSettings()}}
+  else if(act==='clearReq'){if(confirm('요청 자료를 지울까요?')){S.needs=[];S.offers=[];S.reqFile=null;S.reqSrc={};save();renderSettings()}}
   else if(act==='clearHours'){if(confirm('수업시수 자료를 지울까요?')){S.hours=null;save();renderSettings()}}
   else if(act==='addZone'){let n='새 권역',i=1;while(S.zones.includes(n))n='새 권역'+(++i);S.zones.push(n);save();renderSettings()}
   else if(act==='delZone'){const z=S.zones[+t.dataset.i]; if(S.schools.some(s=>s.zone===z)&&!confirm(`「${z}」 권역에 속한 학교가 있습니다. 삭제하면 해당 학교는 '미지정'이 됩니다. 계속할까요?`)) return; S.zones.splice(+t.dataset.i,1); save(); renderSettings()}
@@ -2012,6 +2134,8 @@ document.addEventListener('click',e=>{
   else if(act==='shView'){const id=t.dataset.id; const sr=(S.hoursSrc||{})[id]; let rows=sr&&sr.rows?sr.rows.map(r=>({...r})):Object.entries(S.hours.data[id]||{}).flatMap(([sub,v])=>(v.d&&v.d.length?v.d:[{raw:sub,h:v.h,t:v.t}]).map(d=>({raw:d.raw,subject:sub,h:d.h,t:d.t})));
     const res={rows,kind:sr?sr.kind:'일괄 엑셀',fileName:sr?sr.name:''}; checkHourRows(res); openHoursConfirm(id,res)}
   else if(act==='shDel'){const id=t.dataset.id; if(!confirm(`${nameOf(id)}의 수업시수 자료를 지울까요?`)) return; if(S.hours) {delete S.hours.data[id]; S.hours.subjects=[...new Set(Object.values(S.hours.data).flatMap(m=>Object.keys(m)))].sort((a,b)=>subjOrder(a)-subjOrder(b)); if(!Object.keys(S.hours.data).length) S.hours=null;} if(S.hoursSrc) delete S.hoursSrc[id]; S._dirty=true; save(); renderSettings()}
+  else if(act==='statsXlsx'){exportStatsXlsx()}
+  else if(act==='rqDel'){const id=t.dataset.id; if(!confirm(`${nameOf(id)}의 순회 요청·지원 희망 자료를 지울까요? (요청 없는 학교로 처리)`)) return; S.needs=S.needs.filter(r=>r.school!==id); S.offers=S.offers.filter(r=>r.school!==id); if(S.reqSrc) delete S.reqSrc[id]; S._dirty=true; save(); renderSettings()}
   else if(act==='batchAutoImg'){S.ui.batchAutoImg=t.checked; save()}
   else if(act==='batchClear'){BATCH=BATCH.filter(b=>b.status==='읽는 중'); renderBatch()}
   else if(act==='batchOpen'){openBatchItem(BATCH.find(b=>b.id===t.dataset.id))}
@@ -2034,6 +2158,9 @@ document.addEventListener('change',e=>{
     if(c.lat!=null&&c.lng!=null) S.geo.coords[t.dataset.geo]=c; else if(c.lat==null&&c.lng==null) delete S.geo.coords[t.dataset.geo]; else S.geo.coords[t.dataset.geo]=c;
     save(); return}
   if(t.dataset.tm){const [a,b]=t.dataset.tm.split('|'); const v=t.value.trim(); if(v===''){delete S.geo.min[a+'|'+b]; delete S.geo.min[b+'|'+a]} else {S.geo.min[a+'|'+b]=S.geo.min[b+'|'+a]=Math.max(0,Math.round(num(v)))} if(!S.geo.method.includes('수정')) S.geo.method=(S.geo.method||'')+' (일부 직접 수정)'; save(); return}
+  if(t.id==='upReqBatch'&&t.files.length){reqBatchAdd(t.files); t.value=''; return}
+  if(t.dataset.rqf&&t.files[0]){reqBatchAdd([t.files[0]],t.dataset.rqf); t.value=''; return}
+  if(t.dataset.rqsid!==undefined){const b=REQ_BATCH.find(x=>x.id===t.dataset.rqsid); if(b&&t.value){b.status='읽는 중'; renderReqBatch(); uploadRequestSchool(b.file,t.value).then(r=>{Object.assign(b,r); renderSettings();});} return}
   if(t.id==='upBatch'&&t.files.length){batchAdd(t.files); t.value=''; return}
   if(t.dataset.bsid!==undefined){const b=BATCH.find(x=>x.id===t.dataset.bsid); if(b){b.sid=t.value||null; if(b.res&&b.sid){b.res.other=detectOtherSchool(b.res.text||'',b.sid)} renderBatch()} return}
   if(t.dataset.shf&&t.files[0]){handleSchoolFile(t.dataset.shf,t.files[0]); t.value=''; return}
@@ -2055,7 +2182,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeMod
 $('#gearBtn').addEventListener('click',openSettings);
 document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-drop]'); if(b){e.preventDefault(); document.querySelectorAll('.shbox.drag,.upbox.drag').forEach(x=>x!==b&&x.classList.remove('drag')); b.classList.add('drag')}});
 document.addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('[data-drop]'); if(b&&!b.contains(e.relatedTarget)) b.classList.remove('drag')});
-document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-drop]'); if(!b) return; e.preventDefault(); b.classList.remove('drag'); const fs=e.dataTransfer.files; if(!fs.length) return; if(b.dataset.drop==='__batch__'||fs.length>1){batchAdd(fs);return} handleSchoolFile(b.dataset.drop,fs[0])});
+document.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-drop]'); if(!b) return; e.preventDefault(); b.classList.remove('drag'); const fs=e.dataTransfer.files; if(!fs.length) return; if(b.dataset.drop==='__reqbatch__'){reqBatchAdd(fs);return} if(b.dataset.drop==='__batch__'||fs.length>1){batchAdd(fs);return} handleSchoolFile(b.dataset.drop,fs[0])});
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')) e.preventDefault()});
 $('#drawerClose').addEventListener('click',closeSettings);
 $('#drawerBg').addEventListener('click',closeSettings);
