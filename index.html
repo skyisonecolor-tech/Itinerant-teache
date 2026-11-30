@@ -28,6 +28,18 @@ nav.tabs button:hover{background:#f1f3f6}
 nav.tabs button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .gear{border:1px solid var(--line);background:#fff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none}
 .gear:hover{background:#f1f3f6}
+.hacts{display:flex;gap:6px;flex:none}
+.rule-tbl{border-collapse:collapse;width:100%}
+.rule-tbl th{text-align:left;font-weight:500;font-size:13px;padding:5px 8px 5px 0;color:#374151}
+.rule-tbl td{padding:4px 0;white-space:nowrap}
+.rule-tbl tr+tr th,.rule-tbl tr+tr td{border-top:1px solid var(--line)}
+.stepper{display:inline-flex;align-items:stretch;border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-right:6px;vertical-align:middle}
+.stepper button{width:34px;border:0;background:#f3f5f8;font-size:17px;font-weight:700;cursor:pointer;color:#374151;user-select:none}
+.stepper button:hover{background:#e6ebf3}.stepper button:active{background:#d7dfec}
+.stepper input{width:58px;border:0;border-left:1px solid var(--line2);border-right:1px solid var(--line2);border-radius:0;text-align:center;font-weight:700;font-size:14px;padding:6px 4px}
+.hbtn{border:1px solid var(--line);background:#fff;height:40px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}
+.hbtn:hover{background:#f1f3f6}
+@media (max-width:900px){.hbtn{padding:0 8px;font-size:12.5px}}
 main{padding:18px 20px 40px;max-width:1800px;margin:0 auto}
 .tabpane{display:none}.tabpane.on{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -96,6 +108,8 @@ table.mx .give-t{background:#fdeee3!important;color:#c2410c}
 table.mx .recv-t{background:#e5eefc!important;color:#1d4ed8}
 table.mx th.sn{line-height:1.2}
 table.mx td.c{min-width:58px;height:34px;cursor:pointer;padding:2px 3px;line-height:1.25}
+table.mx td.c.hl{background:var(--hl)!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+table.mx td.c.hlsel{box-shadow:inset 0 0 0 3px #1c2230!important}
 table.mx td.c:hover{background:#f2f6ff;outline:2px solid #a9c0f3;outline-offset:-2px}
 table.mx td.self{background:repeating-linear-gradient(135deg,#f3f4f6 0 4px,#fafafa 4px 8px);cursor:default}
 table.mx td.self:hover{outline:0;background:repeating-linear-gradient(135deg,#f3f4f6 0 4px,#fafafa 4px 8px)}
@@ -198,6 +212,9 @@ table.hs td.nt{background:var(--need-soft);color:var(--need);font-weight:700}
 table.hs td.hi{background:#fff1df}
 table.hs td.lo{background:#e9f7ef}
 table.hs td{position:relative;min-width:46px}
+table.hs td.hi{background:#fff1df}
+table.hs td .dl{position:absolute;top:1px;right:2px;font-size:9.5px;font-weight:800}
+table.hs td .dl.up{color:#c2410c}table.hs td .dl.down{color:#1d4ed8}
 table.hs td .rq{position:absolute;top:1px;right:2px;font-size:9px;color:var(--need);font-weight:700}
 table.hs th.rn{text-align:left;white-space:nowrap;background:#fafbfc}
 table.hs tfoot td,table.hs tfoot th{background:#f3f5f8;font-weight:700}
@@ -284,6 +301,7 @@ table.pp tfoot td.tot:last-child{background:#f3f4f6}
     <button data-tab="hours">학교별·교과별 시수 현황</button>
     <button data-tab="print">출력·다운로드</button>
   </nav>
+  <div class="hacts"><button class="hbtn" data-act="backup" title="지금 작업을 파일(.json)로 저장">💾 저장</button><label class="hbtn" title="저장해 둔 작업 파일(.json) 불러오기">📂 불러오기<input type="file" accept=".json" id="upBackupTop" hidden></label></div>
   <button class="gear" id="gearBtn" title="설정" aria-label="설정">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
@@ -330,7 +348,7 @@ function defaultState(){
     zones:[...DEFAULT_ZONES],
     schools:DEFAULT_SCHOOLS.map(([name,zone,al])=>({id:'s'+(++n), name:fullSchoolName(name), zone, aliases:al||'', avoid:/군서미래국제/.test(name)})),
     seq:n,
-    rule:{maxAvg:17, capAfter:18.5, maxLoop:5, minHours:2, maxOut:3, tol:2},
+    rule:{maxAvg:17, capAfter:18.5, maxLoop:5, minHours:2, maxOut:3, tol:2, allowExcept:false},
     geo:{coords:{}, min:{}, at:null, method:''},
     subjects:DEFAULT_SUBJECTS.map(([name,al])=>({name, aliases:al||''})),
     needs:[], offers:[], reqFile:null,
@@ -339,6 +357,7 @@ function defaultState(){
     ui:{tab:'assign', onlyActive:true, printOnlyActive:true, printLayout:'matrix', hoursMetric:'h', statsHideEmpty:false}
   };
 }
+function stampStr(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 let S;
@@ -438,6 +457,23 @@ function eligible(id,sub){const a=avgOf(id,sub); return a!==null&&a<=S.rule.maxA
 function givenOut(id,sub,except){return assigns().reduce((t,a)=>t+(a.from===id&&a.subject===sub&&a.id!==except?a.hours:0),0)}
 function capLeft(id,sub){const v=hv(id,sub); if(!v||!v.t||!eligible(id,sub)) return 0; return Math.max(0,Math.floor(S.rule.capAfter*v.t-v.h-givenOut(id,sub)+1e-9))}
 function anyEligible(id){if(!S.hours) return true; const m=S.hours.data[id]||{}; return Object.keys(m).some(s=>eligible(id,s))}
+/* =========================================================
+   학급 단위 주당시수 (단위시간 배당표 왼쪽 표: 학년·주당시수·학급수)
+   받는 학교가 실제로 쓸 수 있는 시수 = 학급 단위들을 더해서 만들 수 있는 값
+   (예: 정보 2시간×5학급 → 2·4·6·8·10시간만 가능)
+   ========================================================= */
+function unitsOf(sid,sub){ const U=S.hours&&S.hours.units&&S.hours.units[sid]; if(!U||!U.length) return null; const l=U.filter(u=>u.subject===sub&&semOk({sem:u.sem})); return l.length?l:null; }
+const _vsCache=new Map();
+function validSet(sid,sub){
+  if(sub===FREE) return null; const l=unitsOf(sid,sub); if(!l) return null;
+  const key=sid+'|'+sub+'|'+S.sem+'|'+l.map(u=>u.hpc+'x'+u.cls).join(','); if(_vsCache.has(key)) return _vsCache.get(key);
+  let reach=new Set([0]);
+  l.forEach(u=>{ for(let k=0;k<u.cls;k++){ const nx=new Set(reach); reach.forEach(x=>{const y=Math.round((x+u.hpc)*2)/2; if(y<=150) nx.add(y)}); reach=nx; } });
+  reach.delete(0); _vsCache.set(key,reach); return reach;
+}
+function unitOk(sid,sub,x){ const V=validSet(sid,sub); return !V||V.has(Math.round(x*2)/2); }
+function unitDesc(sid,sub){ const l=unitsOf(sid,sub); if(!l) return ''; return l.map(u=>`${u.grade?u.grade+'학년 ':''}${fmt(u.hpc)}시간×${u.cls}학급`).join(', '); }
+function unitNear(sid,sub,x,lo,hi){ const V=validSet(sid,sub); if(!V) return null; return [...V].filter(v=>v>=lo&&v<=hi).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x)||a-b); }
 /* 배정 1건의 원칙 위반 사유 (화면 전용) */
 function warnOf(a,list){
   list=list||assigns();
@@ -446,6 +482,8 @@ function warnOf(a,list){
   if(S.rule.maxOut){const dd=new Set(list.filter(x=>x.from===a.from).map(x=>x.to)); if(dd.size>S.rule.maxOut) return `${nameOf(a.from)}: 순회 나가는 학교 ${dd.size}곳 — 최대 ${S.rule.maxOut}곳 초과`;}
   if(S.rule.minHours&&a.hours<S.rule.minHours-1e-9){ const cell=list.filter(x=>x.from===a.from&&x.to===a.to).reduce((t,x)=>t+x.hours,0); if(cell<S.rule.minHours-1e-9) return `${fmt(a.hours)}시간 배정 — 최소 ${S.rule.minHours}시간 미만`; }
   if(a.subject===FREE) return '';  // 자율은 어느 교과에서 오든 무관
+  { const V=validSet(a.to,a.subject); if(V){ const tot=list.reduce((t,x)=>t+(x.to===a.to&&x.subject===a.subject?x.hours:0),0);
+      if(!V.has(a.hours)||!V.has(tot)) return `${nameOf(a.to)} ${a.subject}: 학급 단위(${unitDesc(a.to,a.subject)})로 나눠지지 않는 시수 — 수업 운영 불가`; } }
   if(S.hours){
     const v=hv(a.from,a.subject);
     if(!v) return `${nameOf(a.from)}: 수업시수 자료에 ${a.subject} 없음`;
@@ -505,7 +543,8 @@ function compute(){
   unmet.sort((a,b)=>(b.nt-a.nt)||b.rem-a.rem||subjOrder(a.subject)-subjOrder(b.subject));
   const bal={}; const unbalanced=[];
   [...participants].filter(x=>!isExt(x)).forEach(id=>{bal[id]=(give[id]||0)-(recv[id]||0); if(Math.abs(bal[id])>0.001) unbalanced.push(id)});
-  return {needTot,offerTot,needRem,offerRem,give,recv,participants,unmet,bal,unbalanced,warn:new Map(offList),overList,devList};
+  const unitIssues=[]; Object.entries(needTot).forEach(([sc,m])=>Object.entries(m).forEach(([sub,v])=>{const V=validSet(sc,sub); if(V&&!V.has(v)) unitIssues.push({school:sc,subject:sub,hours:v});}));
+  return {needTot,offerTot,needRem,offerRem,give,recv,participants,unmet,bal,unbalanced,warn:new Map(offList),overList,devList,unitIssues};
 }
 
 /* =========================================================
@@ -549,8 +588,9 @@ function buildPlan(keepManual,rng){
   /* 요청 r시간, 줄 수 있는 c시간, 허용 오차 t → 줄 양 f 와 이걸로 요청을 마무리할지(close) */
   const amount=(r,c,t)=>{
     if(c<MIN-1e-9) return null;
+    if(r<MIN-1e-9){ return MIN-r<=t+1e-9&&c>=MIN-1e-9?{f:MIN,close:true}:null; }   // 남은 양이 최소 시수보다 작으면 조금 더 받는 쪽으로
     if(c>=r-1e-9) return {f:r,close:true};                 // 한 학교가 전부
-    if(c>=r-t-1e-9) return {f:c,close:true};               // 1~2시간 덜 받는 것으로 마무리 (쪼개지 않음)
+    if(c>=r-t-1e-9) return {f:c,close:false};              // 조금 모자람 → 같은 권역에서 더 채울 곳을 찾고, 없으면 이대로 마무리
     const f=Math.floor(Math.min(c,r-MIN)+1e-9);            // 어쩔 수 없이 나눔 (조각·나머지 모두 최소 시수 이상)
     return f>=MIN-1e-9?{f,close:false}:null;
   };
@@ -559,6 +599,27 @@ function buildPlan(keepManual,rng){
     const lo=Math.max(MIN,nr-t), hi=Math.min(cp,nr+t);
     if(lo<=hi+1e-9) return {x:Math.min(hi,Math.max(lo,back)),close:true};
     const a=amount(nr,Math.min(cp,back),t); return a?{x:a.f,close:a.close}:null;
+  };
+  /* 학급 단위를 지키는 양 (받는 학교 R의 교과 sub): 조각도, 받은 합계도 학급 단위로 만들 수 있어야 함 */
+  const got=(sc,s)=>out.reduce((t,a)=>t+(a.to===sc&&a.subject===s?a.hours:0),0);
+  const amountU=(R,sub,r,c,t)=>{
+    if(!validSet(R,sub)) return amount(r,c,t);
+    const g0=got(R,sub); const ok=x=>x>=MIN-1e-9&&unitOk(R,sub,x)&&unitOk(R,sub,g0+x);
+    let best=null;
+    for(let x=Math.floor(Math.min(c,r+t)+1e-9);x>=1;x--){ if(!ok(x)) continue; const dev=r-x;
+      if(Math.abs(dev)<=t+1e-9){ const sc=[dev>0?1:0,Math.abs(dev)]; if(!best||!best.ok||cmpArr(sc,best.sc)<0) best={f:x,close:dev<=1e-9,ok:true,sc}; }
+      else if(dev>t&&!best&&r-x>=MIN-1e-9) best={f:x,close:false,sc:[99]};
+    }
+    if((!best||!best.close)&&t===0){ for(let x=Math.ceil(r);x<=Math.min(c,r+4);x++) if(ok(x)){ best={f:x,close:true}; break; } } // 교사 0명 교과: 요청이 학급 단위와 안 맞으면 가장 가까운 큰 값
+    return best?{f:best.f,close:best.close}:null;
+  };
+  const backAmountU=(G,T,back,nr,cp,t)=>{
+    if(!validSet(G,T)) return backAmount(back,nr,cp,t);
+    const g0=got(G,T); const ok=x=>x>=MIN-1e-9&&unitOk(G,T,x)&&unitOk(G,T,g0+x);
+    const lo=Math.max(MIN,nr-t), hi=Math.min(cp,nr+t); let best=null;
+    for(let x=Math.ceil(lo);x<=hi+1e-9;x++){ if(!ok(x)) continue; const sc=[Math.abs(x-back),x<nr?1:0,Math.abs(x-nr)]; if(!best||cmpArr(sc,best.sc)<0) best={x,sc}; }
+    if(best) return {x:best.x,close:true};
+    const a=amountU(G,T,nr,Math.min(cp,back),t); return a?{x:a.f,close:a.close}:null;
   };
   const OF=activeOffers();
   const offered=(g,s)=>OF.some(o=>o.school===g&&o.subject===s);
@@ -570,11 +631,12 @@ function buildPlan(keepManual,rng){
   for(const n of order){
     for(let guard=0;n.rem>1e-9&&guard<20;guard++){
       const R=n.school,sub=n.subject,t=tolOf(R,sub);
-      const pick=strict=>internal.filter(g=>g!==R&&(!strict||canGo(g,R))).map(g=>{
-        const a=amount(n.rem,cap(g,sub),t); if(!a) return null;
-        const recip=canGo(R,g)&&needSubs(g).some(T=>backAmount(a.f,needRem(g,T),cap(R,T),tolOf(g,T)));
+      const soft=n.rem<=t+1e-9&&n.rem<n.hours-1e-9;   // 이미 허용 범위 안(조금 모자람) → 같은 권역·제한 없는 학교에서만 더 채움
+      const pick=strict=>internal.filter(g=>g!==R&&(!strict||canGo(g,R))&&(!soft||(strict&&zoneOf(g)===zoneOf(R)&&!isAvoid(g)))).map(g=>{
+        const a=amountU(R,sub,n.rem,cap(g,sub),t); if(!a) return null;
+        const recip=canGo(R,g)&&needSubs(g).some(T=>backAmountU(g,T,a.f,needRem(g,T),cap(R,T),tolOf(g,T)));
         const tt=travel(g,R);
-        const cost=(isAvoid(g)?100000:0)+(strict?0:50000)+(zoneOf(g)===zoneOf(R)?0:1000)+(a.close?0:40)+(recip?0:30)+(offered(g,sub)?0:15)+(tt==null?20:tt)+(participates(g)?0:10)+(n.rem-a.f)*6+avgOf(g,sub)*0.5+R0()*25;
+        const cost=(isAvoid(g)?100000:0)+(strict?0:50000)+(nonReq(g)?(participates(g)?2500:3000):0)+(zoneOf(g)===zoneOf(R)?0:1000)+(a.close?0:40)+(recip?0:30)+(offered(g,sub)?0:15)+(tt==null?20:tt)+(participates(g)?0:10)+(a.f<n.rem-1e-9?45+(n.rem-a.f)*6:(a.f-n.rem)*2)+avgOf(g,sub)*0.5+R0()*25;
         return {g,a,recip,cost};
       }).filter(Boolean).sort((x,y)=>x.cost-y.cost);
       let cands=pick(true); if(!cands.length) cands=pick(false);   // 3곳 제한으로 못 채우면 마지막 수단
@@ -586,7 +648,7 @@ function buildPlan(keepManual,rng){
         const ts=needSubs(b.g).sort((x,y)=>(noTeacher(b.g,y)-noTeacher(b.g,x))||Math.abs(needRem(b.g,x)-back)-Math.abs(needRem(b.g,y)-back)+(R0()-0.5)*2);
         for(const T of ts){
           if(back<MIN-1e-9||!canGo(R,b.g)) break;
-          const ba=backAmount(back,needRem(b.g,T),cap(R,T),tolOf(b.g,T)); if(!ba||ba.x<=1e-9) continue;
+          const ba=backAmountU(b.g,T,back,needRem(b.g,T),cap(R,T),tolOf(b.g,T)); if(!ba||ba.x<=1e-9) continue;
           addA(R,b.g,T,ba.x); takeNeed(b.g,T,ba.x); if(ba.close) closeNeed(b.g,T); back-=ba.x;
         }
       }
@@ -606,15 +668,18 @@ function tolRepair(list){
   for(let it=0;it<60;it++){
     const bal={}; list.forEach(a=>{bal[a.from]=(bal[a.from]||0)+a.hours; bal[a.to]=(bal[a.to]||0)-a.hours});
     let done=false;
+    for(const phase of [0]) { if(done) break;
     for(const e of list){
       if(e.subject===FREE||isExt(e.from)||isExt(e.to)) continue;
       const k=e.to+'|'+e.subject; if(!need[k]||noTeacher(e.to,e.subject)) continue; const TL=tolFor(e.to,e.subject); if(!TL) continue;
       const dev=recvOf(e.to,e.subject)-need[k];
       // 줄이기: 주는 학교가 더 줬고(+) 받는 학교가 더 받았을(-) 때
-      if(bal[e.from]>1e-9&&bal[e.to]<-1e-9){ const d=Math.min(bal[e.from],-bal[e.to],e.hours-MIN,dev+TL); if(d>=1-1e-9){e.hours-=Math.floor(d); done=true; break;} }
-      // 늘리기: 주는 학교가 덜 줬고(-) 받는 학교가 덜 받았을(+) 때
-      if(bal[e.from]<-1e-9&&bal[e.to]>1e-9){ const d=Math.min(-bal[e.from],bal[e.to],TL-dev,capOf(e.from,e.subject)); if(d>=1-1e-9){e.hours+=Math.floor(d); done=true; break;} }
-    }
+      const tryAdj=(sign,dmax)=>{ for(let d=Math.floor(dmax+1e-9);d>=1;d--){ const ne=e.hours+sign*d, nt=recvOf(e.to,e.subject)+sign*d; if(ne<MIN-1e-9) continue; if(unitOk(e.to,e.subject,ne)&&unitOk(e.to,e.subject,nt)){ e.hours=ne; return true; } } return false; };
+      if(phase===0&&bal[e.from]<-1e-9&&bal[e.to]>1e-9){ if(tryAdj(1,Math.min(-bal[e.from],bal[e.to],TL-dev,capOf(e.from,e.subject)))){ done=true; break; } }
+      if(bal[e.from]>1e-9&&bal[e.to]<-1e-9){ const base=Math.min(bal[e.from],-bal[e.to],e.hours-MIN);
+        if(phase===0&&dev>=1&&tryAdj(-1,Math.min(base,dev))){ done=true; break; }
+        }
+    } }
     if(!done) break;
   }
 }
@@ -626,12 +691,46 @@ function pieceSize(need,cap){
   f=Math.floor(f+1e-9);
   return f>=m-1e-9?f:0;
 }
+/* 원칙만으로 못 채운 요청 → 예외 허용(평균 기준·지원 후 상한·나가는 곳 제한 완화)으로 채우기. 학급 단위는 지킴 */
+function unmetOf(list){
+  const need={},recv={}; activeNeeds().forEach(n=>{const k=n.school+'|'+n.subject; need[k]=(need[k]||0)+n.hours});
+  list.forEach(a=>{if(a.subject!==FREE){const k=a.to+'|'+a.subject; recv[k]=(recv[k]||0)+a.hours}});
+  const out=[]; Object.entries(need).forEach(([k,v])=>{const [sc,sub]=k.split('|'); const d=v-(recv[k]||0); if(d>tolFor(sc,sub)+1e-9) out.push({school:sc,subject:sub,rem:d,need:v})}); return out;
+}
+function fillExceptionsList(list){
+  const MIN=S.rule.minHours||0; let added=0;
+  for(const u of unmetOf(list).sort((a,b)=>(noTeacher(b.school,b.subject)-noTeacher(a.school,a.subject))||b.rem-a.rem)){
+    let rem=u.rem;
+    for(let guard=0;rem>1e-9&&guard<8;guard++){
+      const got=list.reduce((t,a)=>t+(a.to===u.school&&a.subject===u.subject?a.hours:0),0); const t=tolFor(u.school,u.subject);
+      const cands=S.schools.filter(g=>g.id!==u.school).map(g=>{ const v=hv(g.id,u.subject); if(!v||!v.t) return null;
+          const outH=list.reduce((s2,a)=>s2+(a.from===g.id&&a.subject===u.subject?a.hours:0),0);
+          const cap=Math.max(0,Math.floor((S.rule.capAfter+2)*v.t-v.h-outH+1e-9));
+          const xs=[]; for(let x=Math.max(1,MIN);x<=Math.min(cap,rem+t);x++) if(unitOk(u.school,u.subject,x)&&unitOk(u.school,u.subject,got+x)) xs.push(x);
+          if(!xs.length) return null;
+          const x=xs.filter(x=>x>=rem).sort((a,b)=>a-b)[0] ?? xs.filter(x=>x>=rem-t).sort((a,b)=>b-a)[0] ?? xs.sort((a,b)=>b-a)[0];
+          const post=(v.h+outH+x)/v.t, tt=travel(g.id,u.school);
+          return {id:g.id,x,post,sc:[isAvoid(g.id)?1:0, nonReq(g.id)?1:0, zoneOf(g.id)===zoneOf(u.school)?0:1, x>=rem-t?0:1, x<rem?1:0, Math.round(post*2), tt==null?99:tt]};
+        }).filter(Boolean).sort((a,b)=>cmpArr(a.sc,b.sc));
+      if(!cands.length) break;
+      const c=cands[0]; const v=hv(c.id,u.subject); const avg=v.h/v.t;
+      const why=avg>S.rule.maxAvg+1e-9?`평균 ${fmt(avg)}시간 학교(기준 ${S.rule.maxAvg} 초과)`:`지원 후 평균 ${fmt(c.post)}시간(상한 ${S.rule.capAfter} 초과 가능)`;
+      const ex=list.find(a=>a.from===c.id&&a.to===u.school&&a.subject===u.subject);
+      if(ex){ex.hours+=c.x; ex.kind='manual'; ex.memo=(ex.memo?ex.memo+' / ':'')+'예외 허용: '+why;} else list.push({id:uid(),from:c.id,to:u.school,subject:u.subject,hours:c.x,kind:'manual',memo:'예외 허용(자동): '+why});
+      rem-=c.x; added+=c.x;
+    }
+  }
+  if(added) balanceFree(list);
+  return added;
+}
+/* 순회를 요청(또는 지원 희망)하지 않은 학교 → 꼭 필요할 때만 지원교로 참여 */
+function nonReq(id){ return !activeNeeds().some(n=>n.school===id)&&!activeOffers().some(o=>o.school===id); }
 /* 배치안 점수 (낮을수록 좋음) */
 function planScore(list){
   const need={},recv={};
   activeNeeds().forEach(n=>{const k=n.school+'|'+n.subject; need[k]=(need[k]||0)+n.hours});
   list.forEach(a=>{if(a.subject!==FREE){const k=a.to+'|'+a.subject; recv[k]=(recv[k]||0)+a.hours}});
-  let unmet=0,p0=0,dev=0; Object.entries(need).forEach(([k,v])=>{const [sc,sub]=k.split('|'); const nt=noTeacher(sc,sub); const tl=tolFor(sc,sub); const d=v-(recv[k]||0); const r=d>tl+1e-9?d:0; unmet+=r; if(nt) p0+=Math.max(0,d); if(!r) dev+=Math.abs(d);});
+  let unmet=0,p0=0,dev=0; Object.entries(need).forEach(([k,v])=>{const [sc,sub]=k.split('|'); const nt=noTeacher(sc,sub); const tl=tolFor(sc,sub); const d=v-(recv[k]||0); const r=d>tl+1e-9?d:0; unmet+=r; if(nt) p0+=Math.max(0,d); if(!r) dev+=d>0?d*5:Math.abs(d);});
   const warn=list.filter(a=>warnOf(a,list)).length;
   const bal={}; list.forEach(a=>{bal[a.from]=(bal[a.from]||0)+a.hours; bal[a.to]=(bal[a.to]||0)-a.hours});
   const imb=Object.values(bal).reduce((t,v)=>t+Math.abs(v),0)/2;
@@ -639,8 +738,9 @@ function planScore(list){
   list.forEach(a=>{parts.add(a.from);parts.add(a.to); if(zoneOf(a.from)!==zoneOf(a.to)) cross+=a.hours; const t=travel(a.from,a.to); trav+=a.hours*(t==null?15:t); if(a.subject===FREE) free+=a.hours});
   const LP=loopsOf(list); const long=LP.loops.filter(l=>l.nodes.length>(S.rule.maxLoop||5)).length; const maxLoop=Math.max(0,...LP.loops.map(l=>l.nodes.length));
   const avoidH=list.filter(a=>isAvoid(a.from)||isAvoid(a.to)).reduce((t,a)=>t+a.hours,0);
-  const total=p0*1000+unmet*300+warn*200+imb*50+long*400+dev*12+avoidH*30+cross*3+trav*0.05+free*1.5+parts.size*3+list.length*1.5;
-  return {total:Math.round(total*10)/10,unmet,p0,dev,warn,imb,cross,trav:Math.round(trav),free,parts:parts.size,links:list.length,long,maxLoop};
+  const nrS=[...new Set(list.flatMap(a=>[a.from,a.to]))].filter(id=>!isExt(id)&&nonReq(id)); const nrH=list.filter(a=>nrS.includes(a.from)||nrS.includes(a.to)).reduce((t,a)=>t+a.hours,0);
+  const total=p0*1000+unmet*300+warn*200+imb*50+long*400+dev*12+avoidH*30+nrS.length*250+nrH*8+cross*3+trav*0.05+free*1.5+parts.size*3+list.length*1.5;
+  return {total:Math.round(total*10)/10,nonReq:nrS.length,unmet,p0,dev,warn,imb,cross,trav:Math.round(trav),free,parts:parts.size,links:list.length,long,maxLoop};
 }
 const manSig=()=>planSig(assigns().filter(a=>a.kind==='manual'));
 const planSig=l=>l.map(a=>`${a.from}>${a.to}:${a.subject}:${a.hours}`).sort().join(',');
@@ -650,7 +750,7 @@ function generateVariants(n){
   const keep=assigns().some(a=>a.kind==='manual');
   const seen=new Map(); const base=Date.now()%100000;
   for(let i=0;i<n;i++){
-    const l=buildPlan(true,i===0?null:mulberry32(base+i*7919));
+    const l=buildPlan(true,i===0?null:mulberry32(base+i*7919)); if(S.rule.allowExcept) fillExceptionsList(l);
     const sig=planSig(l); if(!seen.has(sig)) seen.set(sig,{list:l,score:planScore(l)});
   }
   const arr=[...seen.values()].sort((a,b)=>a.score.total-b.score.total);
@@ -916,7 +1016,7 @@ function renderAssign(){
     <span><span class="sw" style="background:var(--need-soft);border:1px solid var(--need)"></span>줌·받음 시수 불일치(화면에서만 표시)</span>
     <span><b style="color:var(--free)">자율</b> 요청 교과가 없는 학교가 받는 시수</span>
     <span><span class="sw" style="background:var(--warn-soft);border:1px solid var(--warn)"></span>⚠ 원칙 예외(${S.hours?`지원교 평균시수 ${S.rule.maxAvg} 초과 등`:'지원 희망 교과 아님'}) · ✎ 메모</span>
-        <span>칸을 누르면 직접 수정할 수 있습니다</span></div>`;
+        <span>칸을 누르면 직접 수정할 수 있고, 그 칸이 속한 교환 고리가 같은 색으로 표시됩니다</span></div>`;
   h+='</div>';
   // 사이드
   const A=M.A;
@@ -932,7 +1032,7 @@ function renderAssign(){
       <button class="btn sm" data-act="prevVar" ${VAR.list.length>1&&VAR.key===planKey()?'':'disabled'}>이전 안</button></div>
     <div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="balance" ${C.unbalanced.length?'':'disabled'}>자율로 균형 맞추기</button>
       <button class="btn sm danger" data-act="clearPlan" ${A.length?'':'disabled'}>배치 비우기</button></div>
-    ${sc?`<div class="hint" style="margin:0 0 10px">${vInfo?`<b>${vInfo}</b><br>`:''}다른 권역 ${fmt(sc.cross)}시간 · 자율 ${fmt(sc.free)}시간 · 참여 ${sc.parts}교 · 연결 ${sc.links}건${A.some(a=>a.kind==='manual')?'<br>직접 수정한 배치는 재작업해도 그대로 둡니다.':''}</div>`:''}
+    ${sc?`<div class="hint" style="margin:0 0 10px">${vInfo?`<b>${vInfo}</b><br>`:''}다른 권역 ${fmt(sc.cross)}시간 · 자율 ${fmt(sc.free)}시간 · 참여 ${sc.parts}교${sc.nonReq?` (요청 없는 학교 ${sc.nonReq}교)`:''} · 연결 ${sc.links}건${A.some(a=>a.kind==='manual')?'<br>직접 수정한 배치는 재작업해도 그대로 둡니다.':''}</div>`:''}
     <div class="kpis">
       <div class="kpi"><div class="l">참여 학교</div><div class="v">${partIn}</div></div>
       <div class="kpi"><div class="l">순회 시수 합</div><div class="v">${fmt(totalH)}</div></div>
@@ -942,6 +1042,8 @@ function renderAssign(){
   h+=`<div class="card"><h3>미배정 요청 <span class="pill need">${C.unmet.length}건</span></h3>`;
   if(!C.unmet.length) h+='<div class="muted small">모든 요청이 배정되었습니다.</div>';
   else{
+    if(S.hours) h+=`<div class="hint" style="background:var(--warn-soft)">배치 원칙(평균 ${S.rule.maxAvg}시간 이하·지원 후 ${S.rule.capAfter}시간 이하·나가는 곳 ${S.rule.maxOut}곳) 때문에 채우지 못한 요청입니다. 예외를 허용할까요?
+      <div class="row" style="margin-top:6px"><button class="btn sm primary" data-act="fillExcept">예외 허용하여 채우기</button><span class="small muted">허용하면 해당 배정에 ⚠와 사유 메모가 붙습니다. 그대로 두면 미배정으로 남습니다.</span></div></div>`;
     h+='<div class="list">';
     C.unmet.forEach(u=>{
       let sub;
@@ -954,6 +1056,11 @@ function renderAssign(){
     h+='</div>';
   }
   h+='</div>';
+  if(C.unitIssues.length){
+    h+=`<div class="card" style="border-color:var(--warn)"><h3>요청 시수 확인 <span class="pill warn">${C.unitIssues.length}건</span></h3><div class="small muted" style="margin-bottom:6px">요청 시수가 그 학교의 학급 단위(학급당 주당시수)로 나눠지지 않습니다. 배치는 가까운 학급 단위로 맞춥니다.</div><div class="list">`;
+    C.unitIssues.forEach(u=>{h+=`<div class="li"><div class="grow"><b>${esc(nameOf(u.school))}</b> · ${esc(u.subject)} 요청 ${fmt(u.hours)}시간<div class="small muted">${esc(unitDesc(u.school,u.subject))}</div></div></div>`});
+    h+='</div></div>';
+  }
   if(C.devList.length){
     h+=`<div class="card"><h3>요청과 다르게 배정 <span class="pill">${C.devList.length}건</span></h3><div class="small muted" style="margin-bottom:6px">순회를 단순하게 하려고 허용 범위(±${S.rule.tol}시간, 요청의 1/3 이내) 안에서 조정한 항목입니다. 교사 0명 교과는 조정하지 않습니다.</div><div class="list">`;
     C.devList.sort((a,b)=>allOrder()(a.school)-allOrder()(b.school)).forEach(d=>{h+=`<div class="li"><div class="grow"><b>${esc(nameOf(d.school))}</b> · ${esc(d.subject)} <span class="small muted">요청 ${fmt(C.needTot[d.school][d.subject])} → 받음 ${fmt(C.needTot[d.school][d.subject]+d.diff)}</span></div><span class="pill ${d.diff>0?'offer':'warn'}">${d.diff>0?'+':''}${fmt(d.diff)}</span></div>`});
@@ -985,7 +1092,7 @@ function renderAssign(){
       const over=l.nodes.length>(S.rule.maxLoop||5);
       const label=(l.nodes.length===2?'2개교 맞교환':`${l.nodes.length}개교 순환`)+(over?` ⚠ ${S.rule.maxLoop}개교 초과`:'');
       const txt=l.nodes.length===2?`${esc(nameOf(l.nodes[0]))} ⇄ ${esc(nameOf(l.nodes[1]))}`:l.path.map(id=>esc(nameOf(id))).join(' → ');
-      h+=`<div class="grp" ${over?'style="border-color:var(--warn);background:var(--warn-soft)"':''}><div class="h"><span>${label}</span><span class="muted">각 ${fmt(l.hours)}시간</span></div>${txt}</div>`;
+      h+=`<div class="grp" data-act="hlLoop" data-i="${LP.loops.indexOf(l)}" title="누르면 표에서 이 고리를 색으로 표시" style="cursor:pointer;${over?'border-color:var(--warn);background:var(--warn-soft)':''}"><div class="h"><span>${label}</span><span class="muted">각 ${fmt(l.hours)}시간</span></div>${txt}</div>`;
     });
     if(LP.rest.length) h+=`<div class="grp" style="border-color:var(--warn);background:var(--warn-soft)"><div class="h"><span>고리로 맞춰지지 않은 순회</span></div>${LP.rest.map(r=>`${esc(nameOf(r.from))} → ${esc(nameOf(r.to))} ${fmt(r.hours)}`).join('<br>')}</div>`;
     h+='</div></div>';
@@ -1006,8 +1113,20 @@ function subjectOptions(sel){return [`<option value="${FREE}" ${sel===FREE?'sele
 
 /* 셀 편집 팝오버 */
 let popCell=null;
+const HL_COLORS=['#ffe08a','#bfeccf','#c8dafc','#ffc9d6','#e1d2ff','#ffd9b8'];
+let HL=null;   // {loops:[{path,color,hours}], sel:'from|to'}
+function loopsThrough(from,to){ return loopsOf(assigns()).loops.filter(l=>l.path.some((x,i)=>i<l.path.length-1&&x===from&&l.path[i+1]===to)); }
+function applyHL(){
+  document.querySelectorAll('table.mx td.hl').forEach(td=>{td.classList.remove('hl','hlsel'); td.style.removeProperty('--hl');});
+  document.querySelectorAll('table.mx th.hlh').forEach(th=>th.classList.remove('hlh'));
+  if(!HL) return;
+  HL.loops.forEach(l=>{ for(let i=0;i<l.path.length-1;i++){ const td=document.querySelector(`td[data-cell="${l.path[i]}|${l.path[i+1]}"]`); if(td&&!td.classList.contains('hl')){td.classList.add('hl'); td.style.setProperty('--hl',l.color);} } });
+  if(HL.sel){const td=document.querySelector(`td[data-cell="${HL.sel}"]`); if(td) td.classList.add('hlsel');}
+}
+function setHL(loops,sel){ HL=loops&&loops.length?{loops:loops.map((l,i)=>({path:l.path,hours:l.hours,nodes:l.nodes,color:HL_COLORS[i%HL_COLORS.length]})),sel}:(sel?{loops:[],sel}:null); applyHL(); }
 function openPop(td){
   const [from,to]=td.dataset.cell.split('|'); popCell={from,to,td};
+  setHL(loopsThrough(from,to),from+'|'+to);
   drawPop(); const r=td.getBoundingClientRect(); const p=$('#pop');
   p.style.display='block';
   let left=window.scrollX+r.right+6, top=window.scrollY+r.top;
@@ -1016,7 +1135,7 @@ function openPop(td){
   if(top+p.offsetHeight>window.scrollY+window.innerHeight-10) top=Math.max(window.scrollY+8,window.scrollY+window.innerHeight-p.offsetHeight-10);
   p.style.left=left+'px'; p.style.top=top+'px';
 }
-function hourOptions(sel){const o=[]; for(let i=Math.max(1,S.rule.minHours||1);i<=20;i++) o.push(i); if(sel&&!o.includes(sel)) {o.push(sel); o.sort((a,b)=>a-b)} return o.map(v=>`<option value="${v}" ${v===sel?'selected':''}>${fmt(v)}시간</option>`).join('')}
+function hourOptions(sel,V){const o=[]; for(let i=Math.max(1,S.rule.minHours||1);i<=20;i++) o.push(i); if(sel&&!o.includes(sel)) {o.push(sel); o.sort((a,b)=>a-b)} return o.map(v=>`<option value="${v}" ${v===sel?'selected':''}>${fmt(v)}시간${V?(V.has(v)?' ✓':' ✗'):''}</option>`).join('')}
 function popSubjectOptions(from,to,sel){
   const C=compute(); const groups=[];
   const nd=C.needRem[to]?Object.entries(C.needRem[to]).filter(([s,v])=>v>0).map(([s])=>s):[];
@@ -1035,9 +1154,10 @@ function drawPop(){
   const {from,to}=popCell; const C=compute();
   const items=assigns().filter(a=>a.from===from&&a.to===to).sort(bySubj);
   let h=`<h4>${esc(nameOf(from))} → ${esc(nameOf(to))}</h4><div class="small muted" style="margin-bottom:8px">${esc(nameOf(from))}에서 ${esc(nameOf(to))}로 순회 지원 · ${esc(zoneOf(from))}→${esc(zoneOf(to))} · 이동 ${tLabel(from,to)}</div>`;
+  if(HL&&HL.loops.length) h+=`<div class="hint" style="margin-top:0">이 칸이 속한 교환 고리 (표에 같은 색으로 표시)${HL.loops.map(l=>`<div style="margin-top:3px"><span class="sw" style="background:${l.color};border:1px solid #9aa3b2;vertical-align:-1px"></span> ${l.nodes.length===2?'2개교 맞교환':l.nodes.length+'개교 순환'} · 각 ${fmt(l.hours)}시간<br><span class="small">${l.path.map(id=>esc(nameOf(id).replace(/중학교$/,'중'))).join(' → ')}</span></div>`).join('')}</div>`;
   if(!items.length) h+='<div class="small muted" style="margin-bottom:6px">배정된 항목이 없습니다. 아래에서 고르면 바로 들어갑니다.</div>';
   items.forEach(a=>{const w=C.warn.get(a.id);
-    h+=`<div class="pr"><select data-pe="sub" data-id="${a.id}">${popSubjectOptions(from,to,a.subject)}</select><select data-pe="h" data-id="${a.id}" style="width:86px">${hourOptions(a.hours)}</select><button class="btn sm danger" data-pe="del" data-id="${a.id}">삭제</button></div>`;
+    h+=`<div class="pr"><select data-pe="sub" data-id="${a.id}">${popSubjectOptions(from,to,a.subject)}</select><select data-pe="h" data-id="${a.id}" style="width:96px">${hourOptions(a.hours,validSet(to,a.subject))}</select><button class="btn sm danger" data-pe="del" data-id="${a.id}">삭제</button></div>`;
     if(a.subject!==FREE&&S.hours){const v=hv(from,a.subject); h+=`<div class="small muted" style="margin:-3px 0 4px">${esc(nameOf(from))} ${esc(a.subject)}: ${v?`시수 ${fmt(v.h)} / 교사 ${v.t}명${v.t?` · 평균 ${fmt(v.h/v.t)} → 지원 후 ${fmt((v.h+givenOut(from,a.subject))/v.t)}`:''}`:'자료 없음'}</div>`}
     if(w) h+=`<div class="w">⚠ ${esc(w)}</div>`;
     h+=`<input type="text" class="memo" placeholder="메모${w?' (예외 사유)':''}" value="${esc(a.memo||'')}" data-memo="${a.id}">`;});
@@ -1046,6 +1166,8 @@ function drawPop(){
   const chips=needs.map(([s,v])=>{
     let hrs=v, ok=true, why='';
     if(S.hours){const cl=capLeft(from,s); ok=cl>0; if(ok) hrs=Math.min(v,cl); else why=eligible(from,s)?'상한 도달':(hv(from,s)&&hv(from,s).t?`평균 ${fmt(avgOf(from,s))}`:'교사 없음');}
+    { const got=assigns().filter(a=>a.to===to&&a.subject===s).reduce((t,a)=>t+a.hours,0); const V=validSet(to,s);
+      if(V){ const cands=[...V].filter(x=>V.has(got+x)&&x>=Math.max(1,S.rule.minHours||1)&&(!ok||x<=Math.max(hrs,v+(S.rule.tol||0)))).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v)||a-b); if(cands.length) hrs=cands[0]; } }
     return `<button class="chipbtn ${ok?'':'bad'}" data-pe="chip" data-sub="${esc(s)}" data-h="${hrs}" title="${ok?'누르면 바로 넣습니다':'원칙 밖: '+why}">${ok?'':'⚠ '}${esc(s)} ${fmt(hrs)}${noTeacher(to,s)?' ★':''}</button>`;
   });
   const bf=(C.recv[from]||0)-(C.give[from]||0), bt=(C.give[to]||0)-(C.recv[to]||0);
@@ -1053,11 +1175,12 @@ function drawPop(){
   if(fz>0) chips.push(`<button class="chipbtn free" data-pe="chip" data-sub="${FREE}" data-h="${fz}" title="${esc(nameOf(from))}이(가) 더 받은 만큼 되돌려 줌">자율 ${fmt(fz)}</button>`);
   if(chips.length) h+=`<div class="small" style="font-weight:600;margin:6px 0 4px">눌러서 넣기 <span class="muted" style="font-weight:400">(${esc(nameOf(to))} 남은 요청${fz>0?' · 균형 맞추기':''}${needs.some(([s])=>noTeacher(to,s))?' · ★ 교사 없음':''})</span></div><div class="chips" style="margin-bottom:8px">${chips.join('')}</div>`;
   else h+=`<div class="hint">${esc(nameOf(to))}의 남은 요청이 없습니다. 보내야 하면 「자율」을 고르세요.</div>`;
-  h+=`<div class="small" style="font-weight:600;margin:4px 0">교과·시수 골라 넣기</div><div class="pr"><select id="popSub">${popSubjectOptions(from,to,needs.length?needs[0][0]:FREE)}</select><select id="popH" style="width:86px">${hourOptions(needs.length?needs[0][1]:2)}</select><button class="btn sm primary" data-pe="addsel">넣기</button></div>`;
+  { const subs=[...new Set([...items.map(a=>a.subject),...needs.map(([s])=>s)])].filter(x=>x!==FREE&&unitDesc(to,x)); if(subs.length) h+=`<div class="hint">${esc(nameOf(to))} 학급 단위 — ${subs.map(x=>`<b>${esc(x)}</b> ${esc(unitDesc(to,x))}`).join(' / ')}<br>✓ 표시 시수만 학급 단위로 수업을 나눌 수 있습니다.</div>`; }
+  h+=`<div class="small" style="font-weight:600;margin:4px 0">교과·시수 골라 넣기</div><div class="pr"><select id="popSub">${popSubjectOptions(from,to,needs.length?needs[0][0]:FREE)}</select><select id="popH" style="width:96px">${hourOptions(needs.length?needs[0][1]:2,validSet(to,needs.length?needs[0][0]:FREE))}</select><button class="btn sm primary" data-pe="addsel">넣기</button></div>`;
   h+=`<div class="row" style="margin-top:6px"><button class="btn sm" data-pe="rev">⇄ 반대 방향 (${esc(nameOf(to))} → ${esc(nameOf(from))})</button><span style="flex:1"></span><button class="btn sm" data-pe="close">닫기</button></div>`;
   $('#pop').innerHTML=h;
 }
-function closePop(){popCell=null;$('#pop').style.display='none'}
+function closePop(){popCell=null;$('#pop').style.display='none'; if(HL&&HL.sel){HL=null; applyHL();}}
 
 /* 지원교 찾기 모달 */
 function openFindGiver(school,subject,rem){
@@ -1190,10 +1313,15 @@ function renderHours(){
   const subs=H.subjects;
   const avg={}; subs.forEach(s=>{let h=0,t=0; Object.values(H.data).forEach(m=>{if(m[s]){h+=m[s].h;t+=m[s].t}}); avg[s]={h,t,per:t?h/t:0}});
   const C=compute();
-  const val=v=>!v?'':(met==='h'?fmt(v.h):met==='t'?(v.t||(v.h?'0':'')):(v.t?fmt(v.h/v.t):(v.h?'—':'')));
+  const after=S.ui.hoursAfter&&assigns().length;
+  const A=assigns(); const rcv={},gv={};
+  A.forEach(a=>{ if(a.subject===FREE) return; rcv[a.to+'|'+a.subject]=(rcv[a.to+'|'+a.subject]||0)+a.hours; gv[a.from+'|'+a.subject]=(gv[a.from+'|'+a.subject]||0)+a.hours; });
+  const adj=(id,s,v)=>{ if(!after||!v) return v; const r=rcv[id+'|'+s]||0, g=gv[id+'|'+s]||0; return {...v,h:v.h-r+g,r,g,h0:v.h}; };
+  const val=v=>!v?'':(met==='h'?fmt(v.h):met==='t'?(v.t||(v.h?'0':'')):(v.t?fmt(v.h/v.t):(v.h>0?'—':'0')));
   let h=`<div class="card"><div class="toolbar"><b style="font-size:15px">${esc(H.title||'학교별 교과별 수업시수')}</b><span class="muted small">${esc(H.fileName||'')}</span><span class="sp"></span>
-    <div class="seg"><button data-act="hm" data-m="h" class="${met==='h'?'on':''}">시수</button><button data-act="hm" data-m="t" class="${met==='t'?'on':''}">교사수(정원)</button><button data-act="hm" data-m="p" class="${met==='p'?'on':''}">교사 1인당 시수</button></div></div>
-    <div class="legend" style="margin-bottom:8px"><span><span class="sw" style="background:var(--need-soft);border:1px solid var(--need)"></span>시수는 있으나 교사 없음 (최우선 배정)</span><span><span class="sw" style="background:#e9f7ef;border:1px solid #9fd3b4"></span>교사 1인당 평균 ${S.rule.maxAvg}시간 이하 — 다른 학교 지원 가능</span><span><b style="color:var(--need)">−n</b> 순회 요청 시수</span><span><span class="sw" style="box-shadow:inset 0 0 0 2px #f2a7ab"></span>묶은 세부 과목 중 교사 0명 있음 (마우스를 올리면 세부 내용)</span></div><div class="small muted" style="margin-bottom:8px">교사수는 기준년도 정원(B) · 빈칸은 그 학교에 없는 교과 · ${esc(SUB_GROUP_NOTE)}</div>`;
+    ${assigns().length?`<div class="seg" style="margin-right:8px"><button data-act="ha" data-v="0" class="${after?'':'on'}">배치 전</button><button data-act="ha" data-v="1" class="${after?'on':''}">배치 후 (순회 반영)</button></div>`:''}<div class="seg"><button data-act="hm" data-m="h" class="${met==='h'?'on':''}">시수</button><button data-act="hm" data-m="t" class="${met==='t'?'on':''}">교사수(정원)</button><button data-act="hm" data-m="p" class="${met==='p'?'on':''}">교사 1인당 시수</button></div></div>
+    ${after?`<div class="hint" style="margin-bottom:8px"><b>배치 후</b>: 본교 교사가 맡는 시수 = 본교 시수 − 순회로 받은 시수 + 다른 학교로 나간 시수 (「자율」 제외). 칸 오른쪽 위 숫자는 바뀐 양입니다. 마우스를 올리면 자세히 보입니다.</div>`:''}
+    <div class="legend" style="margin-bottom:8px">${after?`<span><span class="sw" style="background:#fff1df;border:1px solid #f3b48b"></span>배치 후 1인당 ${S.rule.capAfter}시간 초과</span><span><span class="sw" style="background:#e9f7ef;border:1px solid #9fd3b4"></span>교사 없는 교과가 순회로 해결됨</span>`:''}<span><span class="sw" style="background:var(--need-soft);border:1px solid var(--need)"></span>시수는 있으나 교사 없음${after?' (아직 남음)':' (최우선 배정)'}</span>${after?`<span><b style="color:#c2410c">+n</b> 순회 나감 · <b style="color:#1d4ed8">−n</b> 순회 받음</span>`:`<span><span class="sw" style="background:#e9f7ef;border:1px solid #9fd3b4"></span>교사 1인당 평균 ${S.rule.maxAvg}시간 이하 — 다른 학교 지원 가능</span><span><b style="color:var(--need)">−n</b> 순회 요청 시수</span>`}<span><span class="sw" style="box-shadow:inset 0 0 0 2px #f2a7ab"></span>묶은 세부 과목 중 교사 0명 있음 (마우스를 올리면 세부 내용)</span></div><div class="small muted" style="margin-bottom:8px">교사수는 기준년도 정원(B) · 빈칸은 그 학교에 없는 교과 · ${esc(SUB_GROUP_NOTE)}</div>`;
   h+='<div class="scroll"><table class="grid hs" style="width:100%"><thead><tr><th>권역</th><th>학교</th>'+subs.map(s=>`<th>${esc(s)}</th>`).join('')+'<th>합계 시수</th><th>교사수</th><th>1인당</th></tr></thead><tbody>';
   zonesOrder().forEach(z=>{
     const ids=S.schools.filter(s=>zoneOf(s.id)===z).map(s=>s.id);
@@ -1205,15 +1333,21 @@ function renderHours(){
       h+=`<th class="rn">${esc(nameOf(id))}</th>`;
       let th=0,tt=0;
       subs.forEach(s=>{
-        const v=m[s]; let cls='';
-        if(v){th+=v.h;tt+=v.t;
+        const v=adj(id,s,m[s]); let cls='';
+        if(v&&after){th+=v.h;tt+=v.t;
+          if(!v.t) cls=v.h>0?'nt':(v.h0>0?'ok':'');
+          else if(v.h/v.t>S.rule.capAfter+1e-9) cls='hi';
+        }
+        else if(v){th+=v.h;tt+=v.t;
           if(v.h>0&&!v.t) cls='nt';
           else if(v.t&&v.h/v.t<=S.rule.maxAvg+1e-9) cls='ok';
           if(v.d&&v.d.length>1&&v.d.some(x=>x.h>0&&!x.t)) cls+=' ntd';
         }
         const rq=C.needTot[id]&&C.needTot[id][s]?`<span class="rq">−${fmt(C.needTot[id][s])}</span>`:'';
-        const det=v&&v.d&&(v.d.length>1||(v.d[0]&&v.d[0].raw!==s))?'\n'+v.d.map(x=>`· ${x.raw} ${fmt(x.h)}시간 / ${x.t}명`).join('\n'):'';
-        h+=`<td class="${cls}" title="${v?esc(`시수 ${fmt(v.h)} / 정원 ${v.t}명${v.t?` / 1인당 ${fmt(v.h/v.t)}`:''}${det}`):''}">${val(v)}${rq}</td>`;
+        const det=(v&&v.d&&(v.d.length>1||(v.d[0]&&v.d[0].raw!==s))?'\n'+v.d.map(x=>`· ${x.raw} ${fmt(x.h)}시간 / ${x.t}명`).join('\n'):'')+(unitDesc(id,s)?'\n학급 단위: '+unitDesc(id,s):'');
+        const dl=after&&v&&(v.r||v.g)?`<span class="dl ${v.g-v.r>0?'up':'down'}">${v.g-v.r>0?'+':''}${fmt(v.g-v.r)}</span>`:'';
+        const tip=v?(after&&(v.r||v.g)?`본교 시수 ${fmt(v.h0)}${v.r?` − 받음 ${fmt(v.r)}`:''}${v.g?` + 나감 ${fmt(v.g)}`:''} = ${fmt(v.h)}시간 / 정원 ${v.t}명${v.t?` / 1인당 ${fmt(v.h0/v.t)} → ${fmt(v.h/v.t)}`:''}`:`시수 ${fmt(v.h)} / 정원 ${v.t}명${v.t?` / 1인당 ${fmt(v.h/v.t)}`:''}`)+det:'';
+        h+=`<td class="${cls}" title="${esc(tip)}">${val(v)}${after?dl:rq}</td>`;
       });
       h+=`<td><b>${fmt(th)}</b></td><td>${tt}</td><td>${tt?fmt(th/tt):''}</td></tr>`;
     });
@@ -1343,7 +1477,7 @@ async function exportXlsx(){
   const buf=await wb.xlsx.writeBuffer();
   const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download=`${S.year}학년도_${semLabel()?semLabel()+'_':''}순회교사_운영계획.xlsx`; document.body.appendChild(a); a.click();
+  a.download=`${S.year}학년도_${semLabel()?semLabel()+'_':''}순회교사_운영계획_${stampStr()}.xlsx`; document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 const THIN={style:'thin',color:{argb:'FF000000'}};
@@ -1423,6 +1557,16 @@ function xlsxSchools(wb){
   });
 }
 
+/* 배치 원칙 값 바꾸기 (입력칸만 고치고 화면 전체는 다시 그리지 않음) */
+function setRule(key,v,inp){
+  const el=inp||document.querySelector(`[data-rule="${key}"]`); const min=num(el&&el.dataset.min), max=num(el&&el.dataset.max)||99;
+  if(!isFinite(v)) v=S.rule[key]; v=Math.min(max,Math.max(min,Math.round(v*2)/2));
+  if(['maxLoop','minHours','maxOut','tol'].includes(key)) v=Math.round(v);
+  const changed=S.rule[key]!==v; S.rule[key]=v; if(el) el.value=v; save();
+  if(changed){ S._rulesDirty=true; _vsCache.clear(); const n=$('#ruleNote'); if(n) n.textContent='배치 원칙이 바뀌었습니다 — 설정을 닫으면 새 원칙으로 다시 배치할지 묻습니다.'; }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-step]'); if(!b) return; e.preventDefault(); setRule(b.dataset.step,num(S.rule[b.dataset.step])+num(b.dataset.d));});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.rule){e.preventDefault(); setRule(e.target.dataset.rule,num(e.target.value),e.target); e.target.select();}});
 /* =========================================================
    설정 (톱니바퀴)
    ========================================================= */
@@ -1430,6 +1574,8 @@ function openSettings(){renderSettings();$('#drawer').classList.add('on');$('#dr
 function closeSettings(){$('#drawer').classList.remove('on');$('#drawerBg').style.display='none'; autoIfReady(true); renderAll()}
 /* 자료가 준비되면 자동으로 배치 */
 function autoIfReady(fromSettings){
+  if(S._rulesDirty){ S._rulesDirty=false; if(S.needs.length&&S.hours&&assigns().length){ const man=assigns().filter(a=>a.kind==='manual').length;
+      if(confirm(`배치 원칙이 바뀌었습니다. 새 원칙으로 다시 배치할까요?${man?`\n(직접 수정한 배치 ${man}건은 그대로 둡니다)`:''}`)){ runAuto(); S.ui.tab='assign'; save(); setTimeout(()=>toast('새 배치 원칙으로 다시 배치했습니다.'),50); return; } } }
   if(!S.needs.length||!S.hours) {S._dirty=false; return}
   if(!assigns().length){runAuto(); S._dirty=false; save(); setTimeout(()=>toast('자료가 준비되어 순회교사 운영 계획을 자동으로 만들었습니다.'),50); if(fromSettings) S.ui.tab='assign'; return}
   if(S._dirty){
@@ -1452,17 +1598,22 @@ function renderSettings(){
       <div class="row" style="margin-top:8px"><input type="file" accept=".xlsx,.xls" id="upHours"> ${S.hours?'<button class="btn sm danger" data-act="clearHours">자료 지우기</button>':''}</div>
       ${S.hours&&S.hours.report?`<div class="report">${esc(S.hours.report)}</div>`:''}</div></div>`;
   h+=schoolHoursCardHTML();
-  h+=`<div class="card"><h3>배치 원칙</h3><div class="row">
-      <label>지원 가능 기준: 교과 평균시수(시수÷교사수) <input type="number" step="0.5" min="0" value="${S.rule.maxAvg}" data-rule="maxAvg"> 이하</label>
-      <label>지원 후 평균시수 상한 <input type="number" step="0.5" min="0" value="${S.rule.capAfter}" data-rule="capAfter"> 이하</label>
-      <label>순환 고리 최대 <input type="number" step="1" min="2" value="${S.rule.maxLoop}" data-rule="maxLoop">개교</label>
-      <label>1건 최소 배정 <input type="number" step="1" min="1" value="${S.rule.minHours}" data-rule="minHours">시간</label>
-      <label>한 학교가 나가는 학교 최대 <input type="number" step="1" min="1" value="${S.rule.maxOut}" data-rule="maxOut">곳</label>
-      <label>요청 대비 허용 오차 ± <input type="number" step="1" min="0" value="${S.rule.tol}" data-rule="tol">시간 (요청 시수의 1/3 이내, 교사 0명 교과 제외)</label></div>
-    <div class="small muted" style="margin-top:6px">· 시수는 있으나 교사가 없는 교과 요청을 가장 먼저 배정합니다.<br>· 기준을 넘는 학교에 직접 배정하면 화면에서 ⚠ 예외로 표시되고 메모를 남길 수 있습니다(출력·엑셀에는 표시 안 됨).<br>· 지원 후 평균(=(시수+지원 시수)÷교사수)이 상한을 넘는 배정도 예외로 표시됩니다.</div></div>`;
+  const stp=(key,step,min,max,unit)=>`<span class="stepper"><button type="button" data-step="${key}" data-d="${-step}" data-min="${min}" data-max="${max}" aria-label="줄이기">−</button><input type="text" inputmode="decimal" value="${S.rule[key]}" data-rule="${key}" data-min="${min}" data-max="${max}"><button type="button" data-step="${key}" data-d="${step}" data-min="${min}" data-max="${max}" aria-label="늘리기">＋</button></span><span class="small muted">${unit}</span>`;
+  h+=`<div class="card"><h3>배치 원칙</h3><table class="rule-tbl"><tbody>
+      <tr><th>지원 가능 기준 — 교과 평균시수(시수÷교사수)</th><td>${stp('maxAvg',0.5,1,40,'시간 이하')}</td></tr>
+      <tr><th>지원 후 평균시수 상한</th><td>${stp('capAfter',0.5,1,40,'시간 이하')}</td></tr>
+      <tr><th>순환 고리 최대</th><td>${stp('maxLoop',1,2,10,'개교')}</td></tr>
+      <tr><th>1건 최소 배정</th><td>${stp('minHours',1,1,10,'시간')}</td></tr>
+      <tr><th>한 학교가 나가는 학교 최대</th><td>${stp('maxOut',1,1,10,'곳')}</td></tr>
+      <tr><th>요청 대비 허용 오차 (요청의 1/3 이내, 교사 0명 교과 제외)</th><td>${stp('tol',1,0,6,'시간 (±)')}</td></tr>
+    </tbody></table>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" data-act="allowExcept" ${S.rule.allowExcept?'checked':''}> 원칙만으로 배정할 수 없는 요청은 <b>자동으로 예외 허용</b> (평균 기준·지원 후 상한을 넘는 학교에서도 지원)</label>
+    <div class="small muted" style="margin-top:4px">체크하지 않으면 미배정으로 남기고, 배치 작업 화면의 「미배정 요청」에서 예외 허용 여부를 그때그때 고를 수 있습니다. 학급 단위(학급당 주당시수)는 예외 없이 지킵니다.</div>
+    <div id="ruleNote" class="small" style="margin-top:6px;color:var(--accent);font-weight:600"></div>
+    <div class="small muted" style="margin-top:6px">· 시수는 있으나 교사가 없는 교과 요청을 가장 먼저 배정합니다.<br>· 순회를 요청하지 않은 학교(요청·지원 희망 모두 없음)는 요청한 학교로 해결되지 않을 때만 지원교로 넣습니다(다른 권역 학교보다도 뒤).<br>· 시수가 딱 맞지 않으면 덜 받기보다 <b>더 받는 쪽</b>을 먼저 고릅니다.<br>· 기준을 넘는 학교에 배정하면 화면에서 ⚠ 예외로 표시되고 메모를 남길 수 있습니다(출력·엑셀에는 표시 안 됨).</div></div>`;
   h+=`<div class="card"><h3>권역 (학교 지역)</h3>
     <div class="chips" style="margin-bottom:10px">${S.zones.map((z,i)=>`<span class="chip"><input type="text" value="${esc(z)}" data-zone="${i}"><button data-act="delZone" data-i="${i}" title="삭제">✕</button></span>`).join('')}<button class="btn sm" data-act="addZone">＋ 권역</button></div>
-    <div class="upbox"><div class="t">권역 정보 불러오기</div><div class="small muted">「학교명 | 권역」이 나란히 적힌 엑셀(예: 순회교사 요청희망 통계 파일 오른쪽 표)을 올리면 학교별 권역을 한 번에 바꿉니다.</div>
+<div class="upbox"><div class="t">권역 정보 불러오기</div><div class="small muted">「학교명 | 권역」이 나란히 적힌 엑셀(예: 순회교사 요청희망 통계 파일 오른쪽 표)을 올리면 학교별 권역을 한 번에 바꿉니다.</div>
       <div class="row" style="margin-top:8px"><input type="file" accept=".xlsx,.xls" id="upZones"></div>${S.zoneReport?`<div class="report">${esc(S.zoneReport)}</div>`:''}</div>
     <div style="margin-top:10px">${zonesOrder().map(z=>`<div style="margin-bottom:6px"><span class="pill ${z==='미지정'?'warn':''}">${esc(z)}</span> <span class="small">${S.schools.filter(s=>zoneOf(s.id)===z).map(s=>esc(s.name)).join(' · ')||'<span class=muted>없음</span>'}</span></div>`).join('')}
     <div class="small muted">학교별 권역은 아래 「학교 관리」 표에서 하나씩 바꿀 수도 있습니다.</div></div></div>`;
@@ -1502,10 +1653,21 @@ function loadScript(src){return new Promise((res,rej)=>{const ex=document.queryS
 function parseNumTok(t){t=String(t).replace(/,/g,'').trim(); if(/^[그ㄱ]$/.test(t)) return null; return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):null}
 /* 텍스트 줄 → 행. 줄 형식: 과목 시수 계산교원수 현원 정원 [증감] */
 function parseHourLines(lines){
-  const rows=[]; let totals=null;
+  const rows=[]; let totals=null; const units=[];
   for(const line of lines){
     const toks=String(line).trim().split(/\s+/).filter(Boolean); if(!toks.length) continue;
     const joined=toks.join('');
+    // 왼쪽 표 「… 수업교사과목 학년 학기 주당시수 학급수 연환산계」 (주당시수×학급수=연환산계로 확인)
+    for(let j=2;j+4<toks.length;j++){
+      if(!/^[123]$/.test(toks[j])||!/^(연|1|2)$/.test(toks[j+1])) continue;
+      const h=parseNumTok(toks[j+2]), c=parseNumTok(toks[j+3]), tot=parseNumTok(toks[j+4]);
+      if(h==null||c==null||tot==null||!h||!c||(Math.abs(h*c-tot)>1e-9&&Math.abs(h*c/2-tot)>1e-9)) continue;   // 학기 과목은 연환산이 절반
+      const nm=[]; for(let k=j-1;k>=1&&parseNumTok(toks[k])===null;k--) nm.unshift(toks[k]);
+      let raw=''; for(let k=nm.length-1;k>=0;k--){ const cand=nm.slice(k).join('').replace(/[^가-힣A-Za-z]/g,''); if(resolveSubject(cand,false)){ raw=cand; break; } }
+      if(!raw&&nm.length) raw=nm[nm.length-1].replace(/[^가-힣A-Za-z]/g,'');
+      if(raw) units.push({raw,grade:+toks[j],sem:toks[j+1],hpc:h,cls:c});
+      break;
+    }
     if(/평균/.test(joined)){let ns=toks.map(parseNumTok).filter(v=>v!==null); if(ns.length&&!Number.isInteger(ns[0])) ns=ns.slice(1); if(ns.length>=2) totals={a:ns[0],b:ns[1]}; continue}
     if(toks.includes('총계')){const ns=toks.map(parseNumTok).filter(v=>v!==null); if(ns.length>=5) totals={a:ns[ns.length-3],b:ns[ns.length-2]}; continue}
     // 줄 끝의 「과목 시수 계산교원수(소수) 현원 정원 [증감]」 (단위시간 배당표처럼 왼쪽 표와 한 줄에 섞여 있어도 인식)
@@ -1523,7 +1685,7 @@ function parseHourLines(lines){
     if(ns.length>=4) rows.push({raw:nm,h:ns[0],calc:ns[1],a:ns[2],t:ns[3],diff:ns.length>=5?ns[4]:null});
     else if(ns.length>=2) rows.push({raw:nm,h:ns[0],t:ns[ns.length-1],cols:true});
   }
-  return {rows,totals};
+  return {rows,totals,units};
 }
 /* 엑셀 → 행 (머리글로 열 찾기, 없으면 줄 형식) */
 /* 「기준년도 교육과정편제 및 단위시간 배당표」 양식: 왼쪽 과목별 표 + 오른쪽 정원(임용)과목 요약표, 페이지마다 머리글 반복 */
@@ -1549,7 +1711,11 @@ function parseNeisAllot(R){
     if(seen.has(raw)) continue; seen.add(raw);
     rows.push({raw,h:num(r[hc]),calc:cc>=0&&r[cc]!==''?num(r[cc]):null,a:ac>=0&&r[ac]!==''?num(r[ac]):null,t:num(r[bc]),diff:null});
   }
-  return rows.length?{rows,totals,text:R.flat().join(' '),fmt:'단위시간 배당표'}:null;
+  // 왼쪽 표: 수업교사 정원(임용)과목 · 학년 · 수업학기 · 주당시수 · 학급수 → 학급 단위
+  const units=[];
+  const tsc=H.findIndex(x=>x.includes('수업교사')), gc=H.findIndex(x=>x==='학년'), smc=H.findIndex(x=>x==='수업학기'), hpc=H.findIndex(x=>x==='주당시수'), clc=H.findIndex(x=>x==='학급수');
+  if(tsc>=0&&hpc>=0&&clc>=0) for(const r of R){ if(r.some(isSubjHead)) continue; const raw=clean(r[tsc]).replace(/[^가-힣A-Za-z]/g,''); const h=num(r[hpc]), c=num(r[clc]); if(raw&&h>0&&c>0) units.push({raw,grade:gc>=0?num(r[gc]):0,sem:smc>=0?clean(r[smc]):'',hpc:h,cls:c}); }
+  return rows.length?{rows,totals,units,text:R.flat().join(' '),fmt:'단위시간 배당표'}:null;
 }
 function parseHourSheet(wb){
   for(const n of wb.SheetNames){ const r=parseNeisAllot(sheetRows(wb.Sheets[n])); if(r) return r; }
@@ -1619,7 +1785,8 @@ async function pdfParse(file,progress){
     pl.filter(l=>l.parts.length).forEach(l=>lines.push(l));
   }
   if(nItems>=8){const L=lines.map(l=>l.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' '));
-    const res=parseHourLines(L); const seen=new Set(); res.rows=res.rows.filter(r=>!seen.has(r.raw)&&seen.add(r.raw));   // 페이지마다 반복되는 행은 한 번만
+    const res=parseHourLines(L); const seen=new Set(); res.rows=res.rows.filter(r=>!seen.has(r.raw)&&seen.add(r.raw));
+    const su=new Set(); res.units=(res.units||[]).filter(u=>{const k=u.raw+u.grade+u.sem+u.hpc+'x'+u.cls; return !su.has(k)&&su.add(k)});   // 페이지마다 반복되는 행은 한 번만
     return Object.assign(res,{text:L.join(' '),kind:'PDF'});}
   // 글자가 없는 PDF(스캔본) → 1쪽을 그림으로 바꿔 글자 인식
   progress('글자가 없는 PDF라 이미지로 바꿔 인식합니다…');
@@ -1662,7 +1829,7 @@ async function parseSchoolFile(sid,file,st){
   if(!res.rows.length) throw new Error('표에서 「과목 · 시수 · 정원」을 찾지 못했습니다. 표 전체가 담겼는지 확인해 주세요.');
   checkHourRows(res);
   res.other=detectOtherSchool(res.text||'',sid);
-  res.fileName=file.name; res.preview=preview;
+  res.fileName=file.name; res.preview=preview; res.fromFile=true;
   res.needConfirm=(res.kind!=='엑셀'&&res.kind!=='PDF') || res.rows.some(r=>r.msgs.length) || !!res.other || totalsMismatch(res);
   res.clean=!res.rows.some(r=>r.msgs.length)&&!res.other&&!totalsMismatch(res);
   return res;
@@ -1672,7 +1839,7 @@ async function handleSchoolFile(sid,file){
   let res; st('읽는 중…');
   try{ res=await parseSchoolFile(sid,file,st); }catch(e){st(''); alert(`${nameOf(sid)} 파일을 읽지 못했습니다.\n${e.message}`); return}
   if(res.needConfirm){ st('확인 필요'); openHoursConfirm(sid,res); }
-  else { applySchoolHours(sid,res.rows,{name:file.name,kind:res.kind}); renderSettings(); toast(`${nameOf(sid)} 수업시수를 반영했습니다 (${res.rows.length}개 과목)`); }
+  else { applySchoolHours(sid,res.rows,{name:file.name,kind:res.kind},res.units||null); renderSettings(); toast(`${nameOf(sid)} 수업시수를 반영했습니다 (${res.rows.length}개 과목)`); }
 }
 /* 파일명 → 학교 (가장 길게 일치하는 이름 우선) */
 function matchSchoolByFileName(fname){
@@ -1715,7 +1882,7 @@ async function runBatch(){
       const res=b._pre||await parseSchoolFile(b.sid,b.file,t=>{b.msg=t; const el=document.getElementById('bst-'+b.id); if(el) el.textContent=t});
       b.res=res; b.msg='';
       const isImg=!(res.kind==='엑셀'||res.kind==='PDF');
-      if(!b.dup&&(!res.needConfirm||(auto&&isImg&&res.clean))){ applySchoolHours(b.sid,res.rows,{name:b.file.name,kind:res.kind}); b.status='반영됨'; b.msg=`${res.rows.length}개 과목`; }
+      if(!b.dup&&(!res.needConfirm||(auto&&isImg&&res.clean))){ applySchoolHours(b.sid,res.rows,{name:b.file.name,kind:res.kind},res.units||null); b.status='반영됨'; b.msg=`${res.rows.length}개 과목`; }
       else { b.status='확인 필요'; b.msg=b.dup?'같은 학교 파일이 여러 개':(res.other?`파일에 「${res.other}」이(가) 적혀 있음`:(isImg?'글자 인식 결과 확인':'숫자 확인 필요')); }
     }catch(e){ b.status='실패'; b.msg=e.message; }
     renderBatch();
@@ -1768,18 +1935,22 @@ function openHoursConfirm(sid,res){
       <td class="small" style="text-align:left;color:var(--warn)">${r.msgs.map(esc).join('<br>')||'<span style="color:var(--ok)">✓</span>'}${r.h>0&&!num(r.t)?'<div style="color:var(--need)">교사 0명</div>':''}</td>
       <td><button class="btn sm danger" data-act="hcDel" data-i="${i}">✕</button></td></tr>`).join('')}
     </tbody><tfoot><tr><th colspan="2">합계</th><th>${fmt(sumH)}</th><th>${fmt(sumB)}${res.totals?` <span class="small" style="color:${Math.abs(sumB-res.totals.b)<1e-9?'var(--ok)':'var(--need)'}">(화면 합계 ${fmt(res.totals.b)})</span>`:''}</th><th colspan="2"></th></tr></tfoot></table>
+    ${res.units&&res.units.length?`<div class="small" style="margin-top:8px;color:var(--ok)">✓ 학급 단위(학년·주당시수·학급수) ${res.units.length}줄도 함께 읽었습니다 — 순회 시수를 학급 단위로 맞출 때 씁니다.</div>`:''}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-act="hcAdd">＋ 행 추가</button><span class="small muted">${esc(SUB_GROUP_NOTE)}</span></div></div>
     ${res.preview?`<div><div class="small muted" style="margin-bottom:4px">올린 파일</div><img src="${res.preview}" style="width:100%;border:1px solid var(--line);border-radius:8px"></div>`:''}</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="closeModal">취소</button><button class="btn primary" data-act="hcApply">반영</button></div>`;
   openModal(h);
 }
 function readPendingFromModal(){ if(!PENDING) return; document.querySelectorAll('#hcTbl [data-hc]').forEach(el=>{const r=PENDING.res.rows[+el.dataset.hc]; if(!r) return; const k=el.dataset.k; if(k==='subject'){r.subject=el.value==='__new__'?'':(el.value===''?'-':el.value)} else r[k]=(k==='h'||k==='t')?num(el.value):el.value.trim();}) }
-function applySchoolHours(sid,rows,meta){
+function applySchoolHours(sid,rows,meta,units){
   if(!S.hours) S.hours={fileName:'학교별 업로드',title:'학교별 교과별 수업시수',subjects:[],data:{},unmatched:[],report:''};
   const agg={};
   rows.forEach(r=>{ const raw=clean(r.raw); if(!raw&&!r.subject) return; if(r.subject==='-') return; const sub=r.subject||resolveSubject(raw,true); if(!sub) return;
     const g=agg[sub]||(agg[sub]={h:0,t:0,d:[]}); g.h+=num(r.h); g.t+=num(r.t); g.d.push({raw,h:num(r.h),t:num(r.t)}); });
   S.hours.data[sid]=agg;
+  if(units!==undefined){ S.hours.units=S.hours.units||{};
+    if(units&&units.length) S.hours.units[sid]=units.map(u=>({subject:resolveSubject(u.raw,true),raw:u.raw,grade:u.grade,sem:u.sem,hpc:u.hpc,cls:u.cls}));
+    else delete S.hours.units[sid]; }
   S.hours.subjects=[...new Set(Object.values(S.hours.data).flatMap(m=>Object.keys(m)))].sort((a,b)=>subjOrder(a)-subjOrder(b));
   S.hoursSrc=S.hoursSrc||{};
   S.hoursSrc[sid]={name:meta.name,kind:meta.kind,at:Date.now(),rows:rows.map(r=>({raw:r.raw,subject:r.subject,h:num(r.h),t:num(r.t)}))};
@@ -1997,7 +2168,7 @@ async function exportStatsXlsx(){
   rawReqSheet(wb);
   const buf=await wb.xlsx.writeBuffer();
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=`${S.year}학년도_순회교사_요청희망_통계.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  a.download=`${S.year}학년도_순회교사_요청희망_통계_${stampStr()}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 function statsSheet(wb,sem){
   const N=recsBySem(S.needs,sem), O=recsBySem(S.offers,sem);
@@ -2099,6 +2270,9 @@ document.addEventListener('click',e=>{
   }
   else if(act==='rework'){const ok=nextVariant(1); renderAll(); toast(ok?`다른 배치안으로 바꿨습니다 (${VAR.idx+1}/${VAR.list.length})`:'현재 조건에서는 같은 수준의 다른 조합이 없습니다.')}
   else if(act==='prevVar'){nextVariant(-1); renderAll(); toast(`배치안 ${VAR.idx+1}/${VAR.list.length}`)}
+  else if(act==='hlLoop'){const l=loopsOf(assigns()).loops[+t.dataset.i]; if(l){ if(HL&&!HL.sel&&HL.loops.length===1&&HL.loops[0].path.join()===l.path.join()){HL=null;applyHL();} else setHL([l],null); }}
+  else if(act==='fillExcept'){const l=assigns(); const n=fillExceptionsList(l); setAssigns(l); renderAll(); toast(n?`예외를 허용해 ${fmt(n)}시간을 더 배정했습니다. ⚠ 표시와 메모를 확인해 주세요.`:'예외를 허용해도 지원할 수 있는 학교가 없습니다(교사가 없거나 학급 단위가 맞지 않음).')}
+  else if(act==='allowExcept'){S.rule.allowExcept=t.checked; S._rulesDirty=true; save(); const n=$('#ruleNote'); if(n) n.textContent='배치 원칙이 바뀌었습니다 — 설정을 닫으면 새 원칙으로 다시 배치할지 묻습니다.';}
   else if(act==='balance'){const l=assigns(); balanceFree(l); renderAll()}
   else if(act==='clearPlan'){if(confirm('현재 학년도·학기의 배치를 모두 지울까요?')){setAssigns([]);renderAll()}}
   else if(act==='onlyActive'){S.ui.onlyActive=t.checked;renderAll()}
@@ -2107,6 +2281,7 @@ document.addEventListener('click',e=>{
   else if(act==='closeModal') closeModal();
   else if(act==='addManual'){const f=$('#addFrom').value,to=$('#addTo').value,s=$('#addSub').value,h=num($('#addH').value); if(f===to){alert('같은 학교끼리는 배정할 수 없습니다.');return} if(h<=0) return; const ex=assigns().find(a=>a.from===f&&a.to===to&&a.subject===s); if(ex){ex.hours+=h;ex.kind='manual'} else assigns().push({id:uid(),from:f,to,subject:s,hours:h,kind:'manual'}); renderAll()}
   else if(act==='statsHideEmpty'){S.ui.statsHideEmpty=t.checked;renderAll()}
+  else if(act==='ha'){S.ui.hoursAfter=t.dataset.v==='1';renderAll()}
   else if(act==='hm'){S.ui.hoursMetric=t.dataset.m;renderAll()}
   else if(act==='pl'){S.ui.printLayout=t.dataset.l;renderAll()}
   else if(act==='printOnly'){S.ui.printOnlyActive=t.checked;renderAll()}
@@ -2126,14 +2301,14 @@ document.addEventListener('click',e=>{
   else if(act==='addSch'){const n=$('#newSchName').value.trim(); if(!n) return; if(findSchool(n)){alert('이미 있는 학교입니다.');return} S.schools.push({id:'s'+(++S.seq),name:fullSchoolName(n),zone:$('#newSchZone').value,aliases:'',avoid:false}); save(); renderSettings()}
   else if(act==='delSubj'){S.subjects.splice(+t.dataset.i,1);save();renderSettings()}
   else if(act==='addSubj'){const n=$('#newSubj').value.trim(); if(!n||S.subjects.some(s=>s.name===n)) return; S.subjects.push({name:n,aliases:''}); save(); renderSettings()}
-  else if(act==='backup'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`순회배치_작업_${S.year}_${S.sem}_${todayStr()}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+  else if(act==='backup'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`순회배치_작업_${S.year}_${S.sem}_${stampStr()}.json`; toast('작업 파일을 저장했습니다.'); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
   else if(act==='hcDel'){readPendingFromModal(); PENDING.res.rows.splice(+t.dataset.i,1); checkHourRows(PENDING.res); openHoursConfirm(PENDING.sid,PENDING.res)}
   else if(act==='hcAdd'){readPendingFromModal(); PENDING.res.rows.push({raw:'',subject:S.subjects[0].name,h:0,t:0}); checkHourRows(PENDING.res); openHoursConfirm(PENDING.sid,PENDING.res)}
-  else if(act==='hcApply'){readPendingFromModal(); const {sid,res,batchId}=PENDING; applySchoolHours(sid,res.rows,{name:res.fileName||'직접 수정',kind:res.kind||'직접 수정'}); PENDING=null; closeModal();
+  else if(act==='hcApply'){readPendingFromModal(); const {sid,res,batchId}=PENDING; applySchoolHours(sid,res.rows,{name:res.fileName||'직접 수정',kind:res.kind||'직접 수정'},res.fromFile?(res.units||null):undefined); PENDING=null; closeModal();
     if(batchId){const bi=BATCH.find(x=>x.id===batchId); if(bi){bi.status='반영됨'; bi.msg='확인 후 반영'} const nx=BATCH.find(x=>x.status==='확인 필요'&&x.res); if(nx){ if($('#drawer').classList.contains('on')) renderSettings(); toast(`${nameOf(sid)} 반영 — 다음 파일을 엽니다`); openBatchItem(nx); return; }} if($('#drawer').classList.contains('on')) renderSettings(); else renderAll(); toast(`${nameOf(sid)} 수업시수를 반영했습니다.`)}
   else if(act==='shView'){const id=t.dataset.id; const sr=(S.hoursSrc||{})[id]; let rows=sr&&sr.rows?sr.rows.map(r=>({...r})):Object.entries(S.hours.data[id]||{}).flatMap(([sub,v])=>(v.d&&v.d.length?v.d:[{raw:sub,h:v.h,t:v.t}]).map(d=>({raw:d.raw,subject:sub,h:d.h,t:d.t})));
     const res={rows,kind:sr?sr.kind:'일괄 엑셀',fileName:sr?sr.name:''}; checkHourRows(res); openHoursConfirm(id,res)}
-  else if(act==='shDel'){const id=t.dataset.id; if(!confirm(`${nameOf(id)}의 수업시수 자료를 지울까요?`)) return; if(S.hours) {delete S.hours.data[id]; S.hours.subjects=[...new Set(Object.values(S.hours.data).flatMap(m=>Object.keys(m)))].sort((a,b)=>subjOrder(a)-subjOrder(b)); if(!Object.keys(S.hours.data).length) S.hours=null;} if(S.hoursSrc) delete S.hoursSrc[id]; S._dirty=true; save(); renderSettings()}
+  else if(act==='shDel'){const id=t.dataset.id; if(!confirm(`${nameOf(id)}의 수업시수 자료를 지울까요?`)) return; if(S.hours) {delete S.hours.data[id]; if(S.hours.units) delete S.hours.units[id]; S.hours.subjects=[...new Set(Object.values(S.hours.data).flatMap(m=>Object.keys(m)))].sort((a,b)=>subjOrder(a)-subjOrder(b)); if(!Object.keys(S.hours.data).length) S.hours=null;} if(S.hoursSrc) delete S.hoursSrc[id]; S._dirty=true; save(); renderSettings()}
   else if(act==='statsXlsx'){exportStatsXlsx()}
   else if(act==='rqDel'){const id=t.dataset.id; if(!confirm(`${nameOf(id)}의 순회 요청·지원 희망 자료를 지울까요? (요청 없는 학교로 처리)`)) return; S.needs=S.needs.filter(r=>r.school!==id); S.offers=S.offers.filter(r=>r.school!==id); if(S.reqSrc) delete S.reqSrc[id]; S._dirty=true; save(); renderSettings()}
   else if(act==='batchAutoImg'){S.ui.batchAutoImg=t.checked; save()}
@@ -2153,7 +2328,7 @@ function refreshPop(){if(!popCell) return; const td=document.querySelector(`[dat
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.memo){const a=assigns().find(x=>x.id===t.dataset.memo); if(a){a.memo=t.value.trim(); save(); if(!$('#pop').contains(t)) renderAll(); else {renderAll(); refreshPop();}} return}
-  if(t.dataset.rule){const v=num(t.value); if(v>0||(t.dataset.rule==='tol'&&v>=0)){S.rule[t.dataset.rule]=v; save(); renderSettings();} return}
+  if(t.dataset.rule){setRule(t.dataset.rule,num(t.value),t); return}
   if(t.dataset.geo){const c=S.geo.coords[t.dataset.geo]||{}; const v=t.value.trim(); if(v===''){delete c[t.dataset.k]} else c[t.dataset.k]=num(v); c.src='직접 입력';
     if(c.lat!=null&&c.lng!=null) S.geo.coords[t.dataset.geo]=c; else if(c.lat==null&&c.lng==null) delete S.geo.coords[t.dataset.geo]; else S.geo.coords[t.dataset.geo]=c;
     save(); return}
@@ -2165,6 +2340,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.bsid!==undefined){const b=BATCH.find(x=>x.id===t.dataset.bsid); if(b){b.sid=t.value||null; if(b.res&&b.sid){b.res.other=detectOtherSchool(b.res.text||'',b.sid)} renderBatch()} return}
   if(t.dataset.shf&&t.files[0]){handleSchoolFile(t.dataset.shf,t.files[0]); t.value=''; return}
   if(t.id==='upZones'&&t.files[0]){uploadZones(t.files[0]).catch(err=>alert('파일을 읽지 못했습니다: '+err.message));return}
+  if(t.id==='popSub'&&popCell){ const ph=$('#popH'); if(ph) ph.innerHTML=hourOptions(num(ph.value)||2,validSet(popCell.to,t.value)); return }
   if(t.dataset.pe==='sub'||t.dataset.pe==='h'){const a=assigns().find(x=>x.id===t.dataset.id); if(!a) return; if(t.dataset.pe==='sub') a.subject=t.value; else {const v=num(t.value); if(v<=0) return; a.hours=v} a.kind='manual'; renderAll(); refreshPop(); return}
   if(t.dataset.set==='year'){S.year=+t.value;save();renderSettings();return}
   if(t.dataset.set==='sem'){S.sem=t.value;save();renderSettings();return}
@@ -2174,7 +2350,10 @@ document.addEventListener('change',e=>{
   if(t.dataset.zone!==undefined){const i=+t.dataset.zone, old=S.zones[i], nv=t.value.trim(); if(!nv) return; S.zones[i]=nv; S.schools.forEach(s=>{if(s.zone===old) s.zone=nv}); save(); renderSettings(); return}
   if(t.id==='upReq'&&t.files[0]){uploadRequest(t.files[0]).catch(err=>alert('파일을 읽지 못했습니다: '+err.message));return}
   if(t.id==='upHours'&&t.files[0]){uploadHours(t.files[0]).catch(err=>alert('파일을 읽지 못했습니다: '+err.message));return}
-  if(t.id==='upBackup'&&t.files[0]){const fr=new FileReader(); fr.onload=()=>{try{const o=JSON.parse(fr.result); const d=defaultState(); S=Object.assign(d,o); S.ui=Object.assign(d.ui,o.ui||{}); if(!Array.isArray(o.schools)) throw new Error('형식 오류'); migrate(); VAR={key:'',list:[],idx:-1}; save(); renderSettings(); toast('작업 파일을 불러왔습니다.')}catch(err){alert('작업 파일을 읽지 못했습니다.')}}; fr.readAsText(t.files[0]); return}
+  if((t.id==='upBackup'||t.id==='upBackupTop')&&t.files[0]){const file=t.files[0]; t.value='';
+    const hasWork=S.needs.length||S.offers.length||S.hours||Object.values(S.plans).some(p=>p.length);
+    if(hasWork&&!confirm(`「${file.name}」을(를) 불러오면 지금 작업 내용이 이 파일 내용으로 바뀝니다.\n(지금 내용이 필요하면 먼저 「💾 저장」을 눌러 두세요)\n\n불러올까요?`)) return;
+    const fr=new FileReader(); fr.onload=()=>{try{const o=JSON.parse(fr.result); if(!Array.isArray(o.schools)) throw new Error('형식 오류'); const d=defaultState(); S=Object.assign(d,o); S.ui=Object.assign(d.ui,o.ui||{}); migrate(); VAR={key:'',list:[],idx:-1}; save(); if($('#drawer').classList.contains('on')) renderSettings(); else renderAll(); toast(`작업 파일을 불러왔습니다 — ${file.name}`)}catch(err){alert('작업 파일을 읽지 못했습니다. 이 프로그램에서 저장한 .json 파일인지 확인해 주세요.')}}; fr.readAsText(file); return}
   if(t.id==='docDate'){S.docDate=t.value; save(); buildPrintPage(); return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='notesTa'){S.notes=e.target.value; save(); buildPrintPage()}});
